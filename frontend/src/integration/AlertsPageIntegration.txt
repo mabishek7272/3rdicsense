@@ -1,0 +1,114 @@
+/**
+ * Integration Instructions for AlertsPage.tsx
+ * Add these imports and components to your existing AlertsPage
+ */
+
+// ADD THESE IMPORTS at the top of your AlertsPage.tsx:
+import { useAlertNotifications } from '../hooks/useAlertNotifications';
+import { NotificationStatus } from './NotificationStatus';
+
+// ADD THIS to your AlertsPage component (after existing useState hooks):
+const userId = 123; // Replace with actual user ID from your auth context
+
+const {
+  isWebSocketConnected,
+  isPushSubscribed,
+  lastAlert,
+  enablePushNotifications,
+  disablePushNotifications,
+  markAlertAsRead,
+  enhanceAlertsWithNotifications,
+  connectionStatus
+} = useAlertNotifications(userId);
+
+// ADD THIS useEffect to handle real-time alerts:
+useEffect(() => {
+  const handleNewAlert = (event: CustomEvent) => {
+    const newAlert = event.detail;
+    console.log('🚨 New real-time alert received:', newAlert);
+    
+    // Add the new alert to your existing alerts state
+    setAlerts(prevAlerts => [newAlert, ...prevAlerts]);
+    
+    // Update alert count
+    setAlertCount(prev => prev + 1);
+    
+    // Auto-refresh if needed
+    if (autoRefresh) {
+      fetchAlerts();
+    }
+  };
+
+  window.addEventListener('newSecurityAlert', handleNewAlert as EventListener);
+  
+  return () => {
+    window.removeEventListener('newSecurityAlert', handleNewAlert as EventListener);
+  };
+}, [autoRefresh]);
+
+// ADD THIS component ABOVE your existing alerts list (around line 200-250):
+{/* Real-time Notification Status */}
+<NotificationStatus
+  isWebSocketConnected={isWebSocketConnected}
+  isPushSubscribed={isPushSubscribed}
+  connectionError={connectionStatus.error}
+  onEnablePush={enablePushNotifications}
+  onDisablePush={disablePushNotifications}
+  className="mb-4"
+/>
+
+// ENHANCE your existing alerts rendering by replacing:
+// const filteredAlerts = alerts.filter(alert => { ... });
+// WITH:
+const enhancedAlerts = enhanceAlertsWithNotifications(alerts);
+const filteredAlerts = enhancedAlerts.filter(alert => {
+  // Your existing filter logic here
+  if (selectedType && selectedType !== 'all' && alert.type !== selectedType) return false;
+  if (searchTerm && !alert.message.toLowerCase().includes(searchTerm.toLowerCase())) return false;
+  if (selectedCamera && selectedCamera !== 'all' && alert.cameraId !== selectedCamera) return false;
+  if (selectedDate) {
+    const alertDate = new Date(alert.timestamp).toDateString();
+    const filterDate = new Date(selectedDate).toDateString();
+    if (alertDate !== filterDate) return false;
+  }
+  return true;
+});
+
+// ADD real-time indicator to your alert cards by modifying the alert mapping:
+{filteredAlerts.map((alert, index) => (
+  <Card key={alert.id} className={`mb-4 ${alert.isRealtime ? 'ring-2 ring-blue-500 bg-blue-50' : ''}`}>
+    {/* Your existing card content */}
+    <div className="flex items-center justify-between">
+      <div className="flex items-center space-x-2">
+        {/* Your existing alert info */}
+        {alert.isRealtime && (
+          <Badge className="bg-blue-500 text-white text-xs">
+            LIVE
+          </Badge>
+        )}
+        {!alert.isRead && (
+          <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+        )}
+      </div>
+      {/* Your existing buttons */}
+    </div>
+  </Card>
+))}
+
+/**
+ * Complete Integration Summary:
+ * 
+ * 1. Your existing AlertsPage will now receive real-time notifications
+ * 2. New alerts appear instantly without refreshing
+ * 3. Users can enable/disable push notifications directly from alerts page
+ * 4. Real-time alerts are marked with "LIVE" badge
+ * 5. Connection status is visible to users
+ * 6. No separate notification tab needed - everything integrated into alerts
+ * 
+ * Benefits:
+ * ✅ Seamless integration with existing UI
+ * ✅ Real-time alerts without page refresh
+ * ✅ Push notifications for background alerts
+ * ✅ Clear visual indicators for new/live alerts
+ * ✅ User control over notification preferences
+ */

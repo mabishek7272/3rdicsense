@@ -1,0 +1,38 @@
+/* Theme CSS for light and dark mode */
+body.light-theme {
+    background-color: #ffffff;
+    color: #333333;
+}
+
+body.dark-theme {
+    background-color: #111827;
+    color: #f3f4f6;
+}
+
+/* Add smooth transitions for all elements */
+* {
+    transition-property: background-color, border-color, color, fill, stroke;
+    transition-duration: 200ms;
+}
+
+/* Light mode specific overrides */
+.light-theme button.theme-sensitive {
+    background-color: #f9fafb;
+    border-color: #e5e7eb;
+    color: #374151;
+}
+
+.light-theme button.theme-sensitive:hover {
+    background-color: #f3f4f6;
+}
+
+/* Dark mode specific overrides */
+.dark-theme button.theme-sensitive {
+    background-color: rgba(31, 41, 55, 0.5);
+    border-color: rgba(75, 85, 99, 0.3);
+    color: #d1d5db;
+}
+
+.dark-theme button.theme-sensitive:hover {
+    background-color: rgba(55, 65, 81, 0.7);
+}

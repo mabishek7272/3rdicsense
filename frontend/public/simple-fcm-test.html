@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple FCM Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #1a1a1a;
+            color: white;
+        }
+
+        .container {
+            background-color: #2a2a2a;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background-color: #333;
+        }
+
+        .success {
+            color: #51cf66;
+        }
+
+        .error {
+            color: #ff6b6b;
+        }
+
+        .info {
+            color: #74c0fc;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔔 Simple FCM Test</h1>
+
+        <div>
+            <h3>📱 Notification Permission</h3>
+            <div id="permissionStatus" class="status">Checking...</div>
+            <button onclick="requestPermission()">Request Permission</button>
+        </div>
+
+        <div>
+            <h3>🔗 FCM Token</h3>
+            <div id="tokenStatus" class="status">Not generated</div>
+            <button onclick="generateToken()">Generate FCM Token</button>
+        </div>
+
+        <div>
+            <h3>📋 Logs</h3>
+            <div id="logs"></div>
+        </div>
+    </div>
+
+    <script>
+        // Simple logging function
+        function log(message, type = 'info') {
+            const logs = document.getElementById('logs');
+            const div = document.createElement('div');
+            div.className = `status ${type}`;
+            div.textContent = `${new Date().toLocaleTimeString()}: ${message}`;
+            logs.appendChild(div);
+            console.log(message);
+        }
+
+        // Check permission on load
+        function checkPermission() {
+            const permission = Notification.permission;
+            const statusEl = document.getElementById('permissionStatus');
+
+            if (permission === 'granted') {
+                statusEl.textContent = '✅ Notifications allowed';
+                statusEl.className = 'status success';
+            } else if (permission === 'denied') {
+                statusEl.textContent = '❌ Notifications blocked';
+                statusEl.className = 'status error';
+            } else {
+                statusEl.textContent = '⚠️ Permission not requested';
+                statusEl.className = 'status info';
+            }
+
+            log(`Permission status: ${permission}`, 'info');
+        }
+
+        // Request permission
+        async function requestPermission() {
+            try {
+                log('Requesting notification permission...', 'info');
+                const permission = await Notification.requestPermission();
+                checkPermission();
+
+                if (permission === 'granted') {
+                    log('✅ Permission granted!', 'success');
+                } else {
+                    log('❌ Permission denied', 'error');
+                }
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Generate FCM token
+        async function generateToken() {
+            try {
+                log('🔄 Loading Firebase modules...', 'info');
+
+                // Import Firebase modules
+                const { initializeApp } = await import('https://www.gstatic.com/firebasejs/9.0.0/firebase-app.js');
+                const { getMessaging, getToken } = await import('https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging.js');
+
+                log('✅ Firebase modules loaded', 'success');
+
+                // Firebase config
+                const firebaseConfig = {
+                    apiKey: "AIzaSyAQ4r45QPi_-0q0lU3HtWjYZL9ns55ux0U",
+                    authDomain: "csense-mobile.firebaseapp.com",
+                    projectId: "csense-mobile",
+                    storageBucket: "csense-mobile.firebasestorage.app",
+                    messagingSenderId: "444197973349",
+                    appId: "1:444197973349:web:fe1f11f41856a1eda2058c"
+                };
+
+                log('🔄 Initializing Firebase...', 'info');
+                const app = initializeApp(firebaseConfig);
+                const messaging = getMessaging(app);
+                log('✅ Firebase initialized', 'success');
+
+                // Register service worker
+                log('🔄 Registering service worker...', 'info');
+                const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+                await navigator.serviceWorker.ready;
+                log('✅ Service worker registered', 'success');
+
+                // Get token
+                log('🔄 Getting FCM token...', 'info');
+                const VAPID_KEY = "BDSrrnpVN4brtAstPMj2StMDJy9qU56UUn_jRiHjZdIe2CSRG6fb2ODQ8Ank6FP3LNNxx-YsflttQRlrbuN62NQ";
+
+                const token = await getToken(messaging, {
+                    vapidKey: VAPID_KEY,
+                    serviceWorkerRegistration: registration
+                });
+
+                if (token) {
+                    document.getElementById('tokenStatus').textContent = `✅ Token: ${token.substring(0, 50)}...`;
+                    document.getElementById('tokenStatus').className = 'status success';
+                    log('✅ FCM token generated successfully!', 'success');
+                    log(`Token: ${token}`, 'info');
+                } else {
+                    document.getElementById('tokenStatus').textContent = '❌ No token generated';
+                    document.getElementById('tokenStatus').className = 'status error';
+                    log('❌ No FCM token generated', 'error');
+                }
+
+            } catch (error) {
+                document.getElementById('tokenStatus').textContent = `❌ Error: ${error.message}`;
+                document.getElementById('tokenStatus').className = 'status error';
+                log(`❌ FCM Error: ${error.message}`, 'error');
+                console.error('Full error:', error);
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            log('🚀 Page loaded', 'info');
+            checkPermission();
+        });
+    </script>
+</body>
+
+</html>

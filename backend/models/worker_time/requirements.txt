@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+requests
+python-multipart
+jinja2
+opencv-python
+fast_alpr

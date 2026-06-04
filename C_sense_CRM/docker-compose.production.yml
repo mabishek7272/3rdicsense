@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  crm-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: csense-crm-backend
+    ports:
+      - "8006:8000"
+    environment:
+      - ENVIRONMENT=production
+    env_file:
+      - ./backend/.env.production
+    volumes:
+      - /var/www/crm-uploads:/app/uploads
+    restart: unless-stopped
+    networks:
+      - csense-network
+
+  crm-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: csense-crm-frontend
+    ports:
+      - "3001:80"
+    environment:
+      - VITE_API_URL=https://crm-api.csense.airivu.in
+    restart: unless-stopped
+    networks:
+      - csense-network
+    depends_on:
+      - crm-backend
+
+networks:
+  csense-network:
+    external: true

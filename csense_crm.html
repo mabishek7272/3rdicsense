@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C.S.E.N.S.E — CRM Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0B0F;--bg2:#12121A;--panel:rgba(255,255,255,0.04);--violet:#924DBF;--vg:#A970FF;--vd:#6E2FA3;--ind:#5B5FFF;--cyan:#22D3EE;--mag:#FF4D8D;--green:#34D399;--yellow:#FBBF24;--t1:#EAEAF0;--t2:#9A9AA6;--brd:#1F1F2A;--gb:rgba(255,255,255,0.06);--gb2:rgba(255,255,255,0.08)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--t1);overflow:hidden}
+
+/* BG */
+.bg{position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 80% 0%,rgba(91,95,255,.07) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 20% 100%,rgba(146,77,191,.05) 0%,transparent 50%),var(--bg);z-index:0}
+.noise{position:fixed;inset:0;opacity:.02;z-index:1;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:128px}
+
+/* LAYOUT */
+.app{position:relative;z-index:2;display:flex;height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:68px;background:rgba(255,255,255,.025);border-right:1px solid var(--gb);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:4px;flex-shrink:0;position:relative;transition:width .3s cubic-bezier(.22,1,.36,1);overflow:hidden}
+.sidebar:hover{width:200px}
+.sidebar:hover .si-label{opacity:1;transform:none;width:auto}
+.sidebar:hover .s-logo-text{opacity:1}
+.s-logo{display:flex;align-items:center;gap:10px;margin-bottom:20px;padding:0 14px;width:100%;flex-shrink:0}
+.s-logo-mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--vd),var(--violet));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;box-shadow:0 4px 12px rgba(146,77,191,0.3)}
+.s-logo-text{font-size:13px;font-weight:700;letter-spacing:2px;opacity:0;transition:opacity .2s ease;white-space:nowrap;color:var(--t1)}
+.s-logo-text span{color:var(--vg)}
+.s-logo-text div{font-size:9px;color:var(--t2);letter-spacing:1px;margin-top:-2px}
+.si{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border-radius:10px;cursor:pointer;transition:all .2s ease;position:relative;color:var(--t2)}
+.si:hover{background:rgba(255,255,255,.05);color:var(--t1)}
+.si.active{background:rgba(91,95,255,.12);color:var(--ind)}
+.si.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--ind)}
+.si-icon{font-size:16px;flex-shrink:0;width:36px;text-align:center}
+.si-label{font-size:13px;font-weight:500;opacity:0;transform:translateX(-4px);transition:all .2s ease;white-space:nowrap;overflow:hidden;width:0}
+.si-badge{margin-left:auto;background:var(--cyan);color:#000;font-size:10px;padding:2px 6px;border-radius:8px;flex-shrink:0;opacity:0;transition:opacity .2s ease;font-weight:600}
+.sidebar:hover .si-badge{opacity:1}
+.si-sep{width:calc(100% - 28px);height:1px;background:var(--gb);margin:8px 0;flex-shrink:0}
+.si-bottom{margin-top:auto;width:100%}
+
+/* TOP BAR */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:58px;border-bottom:1px solid var(--gb);display:flex;align-items:center;padding:0 20px;gap:14px;background:rgba(11,11,15,.85);backdrop-filter:blur(16px);flex-shrink:0}
+.tb-title{font-size:13px;font-weight:600;color:var(--t2);letter-spacing:.5px}
+.tb-title span{color:var(--t1)}
+.tb-search{flex:1;max-width:400px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid var(--gb);border-radius:8px;padding:7px 12px;margin-left:16px;transition:all .3s ease}
+.tb-search:focus-within{border-color:rgba(91,95,255,.4);box-shadow:0 0 0 3px rgba(91,95,255,.1)}
+.tb-search input{background:none;border:none;outline:none;font-size:13px;color:var(--t1);font-family:inherit;flex:1;width:100%}
+.tb-search input::placeholder{color:var(--t2)}
+.tb-search span{color:var(--t2);font-size:13px}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.tb-chip{font-size:11px;padding:4px 10px;border-radius:20px;background:rgba(91,95,255,.1);color:var(--ind);border:1px solid rgba(91,95,255,.2);display:flex;align-items:center;gap:5px}
+.tb-btn{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid var(--gb);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t2);font-size:14px;transition:all .2s ease;position:relative}
+.tb-btn:hover{background:rgba(255,255,255,.08);color:var(--t1)}
+.tb-notif::after{content:'1';position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:50%;background:var(--cyan);color:#000;font-size:8px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:bold}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--ind),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;cursor:pointer;border:2px solid rgba(34,211,238,.2);color:#000}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:18px;scrollbar-width:thin;scrollbar-color:rgba(91,95,255,.2) transparent}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:rgba(91,95,255,.2);border-radius:2px}
+
+/* PAGE HEADER */
+.page-hdr{display:flex;align-items:center;justify-content:space-between}
+.page-hdr h1{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.page-hdr h1 span{color:var(--ind)}
+.page-hdr-right{display:flex;align-items:center;gap:8px}
+.hdr-btn{font-size:12px;padding:7px 14px;border-radius:8px;border:1px solid var(--gb);background:rgba(255,255,255,.04);color:var(--t2);cursor:pointer;transition:all .2s ease;font-family:inherit;font-weight:500}
+.hdr-btn:hover{border-color:rgba(91,95,255,.3);color:var(--ind);background:rgba(91,95,255,.08)}
+.hdr-btn.primary{background:rgba(91,95,255,.15);border-color:rgba(91,95,255,.3);color:var(--ind)}
+.ts{font-size:11px;color:var(--t2);font-family:'JetBrains Mono',monospace}
+
+/* SECTION LABEL */
+.sec-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--t2);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sec-label::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.04)}
+
+/* GRID UTILS */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.row-7-3{display:grid;grid-template-columns:1fr 340px;gap:14px}
+
+/* GLASS PANEL */
+.panel{background:var(--panel);border:1px solid var(--gb);border-radius:16px;overflow:hidden;position:relative;backdrop-filter:blur(18px)}
+.panel-hdr{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.04);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panel-hdr h3{font-size:13px;font-weight:600}
+.panel-body{padding:16px 20px}
+.panel::before{content:'';position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(91,95,255,.2),transparent)}
+
+/* KPI CARD */
+.kpi{padding:18px;cursor:default;transition:all .3s ease}
+.kpi:hover{background:rgba(255,255,255,.06);border-color:var(--gb2);transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,.3)}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.kpi-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.kpi-badge{font-size:10px;padding:3px 8px;border-radius:10px;font-weight:600}
+.kpi-val{font-size:28px;font-weight:700;font-family:'JetBrains Mono',monospace;line-height:1;margin-bottom:4px}
+.kpi-lbl{font-size:11px;color:var(--t2);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.kpi-trend{font-size:11px;display:flex;align-items:center;gap:4px}
+.kpi:hover .kpi-val{animation:numGlow .6s ease}
+@keyframes numGlow{0%,100%{text-shadow:none}50%{text-shadow:0 0 20px currentColor}}
+
+/* CUSTOMER TABLE */
+.c-table{width:100%;border-collapse:collapse;font-size:12px}
+.c-table th{padding:12px 16px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--t2);border-bottom:1px solid rgba(255,255,255,.04);white-space:nowrap}
+.c-table td{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.025);color:var(--t2);vertical-align:middle}
+.c-table tr{transition:background .2s ease, transform .2s ease}
+.c-table tr:hover{background:rgba(91,95,255,.04);transform:translateX(2px)}
+.c-table tr:last-child td{border:none}
+.c-name{font-size:13px;font-weight:600;color:var(--t1);display:flex;align-items:center;gap:10px}
+.c-avatar{width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--t1)}
+.c-email{font-size:11px;color:var(--t2);margin-top:2px;font-weight:400}
+.c-plan{font-family:'JetBrains Mono',monospace;color:var(--vg);font-size:11px;background:rgba(146,77,191,.1);padding:3px 8px;border-radius:6px;display:inline-block}
+.pill{font-size:10px;padding:3px 8px;border-radius:20px;font-weight:500;white-space:nowrap}
+.p-active{background:rgba(34,211,238,.1);color:var(--cyan);border:1px solid rgba(34,211,238,.15)}
+.p-pending{background:rgba(251,191,36,.1);color:var(--yellow);border:1px solid rgba(251,191,36,.15)}
+.p-churn{background:rgba(255,77,141,.1);color:var(--mag);border:1px solid rgba(255,77,141,.15)}
+.c-action-btn{background:transparent;border:1px solid var(--gb);color:var(--t2);padding:6px 12px;border-radius:6px;font-family:inherit;font-size:11px;cursor:pointer;transition:all .2s ease}
+.c-action-btn:hover{background:rgba(91,95,255,.1);border-color:rgba(91,95,255,.3);color:var(--ind)}
+
+/* INSIGHT PANEL */
+.insight-card{background:rgba(91,95,255,.05);border:1px solid rgba(91,95,255,.15);border-radius:12px;padding:14px;margin-bottom:12px;position:relative;overflow:hidden}
+.insight-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ind)}
+.insight-hdr{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--t1)}
+.insight-desc{font-size:11px;color:var(--t2);line-height:1.4}
+.insight-card.cyan::before{background:var(--cyan)}
+.insight-card.cyan{background:rgba(34,211,238,.05);border-color:rgba(34,211,238,.15)}
+.insight-card.mag::before{background:var(--mag)}
+.insight-card.mag{background:rgba(255,77,141,.05);border-color:rgba(255,77,141,.15)}
+
+/* PROGRESS BAR */
+.prog-wrap{width:100%;background:rgba(255,255,255,.06);border-radius:4px;height:4px;overflow:hidden;margin-top:6px}
+.prog-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--ind),var(--cyan))}
+
+/* ACTIVITY FEED */
+.act-feed{display:flex;flex-direction:column;gap:12px;position:relative}
+.act-feed::before{content:'';position:absolute;left:13px;top:10px;bottom:10px;width:1px;background:var(--gb)}
+.act-item{display:flex;gap:12px;position:relative;z-index:1;animation:fadeUp .4s ease backwards}
+.act-item:nth-child(2){animation-delay:.1s}
+.act-item:nth-child(3){animation-delay:.2s}
+.act-item:nth-child(4){animation-delay:.3s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.act-dot{width:28px;height:28px;border-radius:50%;background:var(--bg2);border:1px solid var(--gb);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.act-item.new .act-dot{border-color:rgba(34,211,238,.3);background:rgba(34,211,238,.1);color:var(--cyan)}
+.act-item.upg .act-dot{border-color:rgba(146,77,191,.3);background:rgba(146,77,191,.1);color:var(--vg)}
+.act-item.alert .act-dot{border-color:rgba(255,77,141,.3);background:rgba(255,77,141,.1);color:var(--mag)}
+.act-body{flex:1;padding-top:4px}
+.act-title{font-size:12px;color:var(--t1);margin-bottom:2px}
+.act-title b{font-weight:600}
+.act-time{font-size:10px;color:var(--t2);font-family:'JetBrains Mono',monospace}
+
+/* USE CASE TAGS */
+.uc-tags{display:flex;gap:4px;flex-wrap:wrap}
+.uc-tag{font-size:9px;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:var(--t2)}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="noise"></div>
+
+<div class="app">
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sb">
+  <div class="s-logo">
+    <div class="s-logo-mark">CS</div>
+    <div class="s-logo-text">C.<span>SENSE</span><div>CRM PORTAL</div></div>
+  </div>
+  <div class="si"><div class="si-icon">⊞</div><span class="si-label">Dashboard</span></div>
+  <div class="si active"><div class="si-icon">🏢</div><span class="si-label">Customers</span></div>
+  <div class="si"><div class="si-icon">💳</div><span class="si-label">Subscriptions</span></div>
+  <div class="si"><div class="si-icon">📦</div><span class="si-label">Use Cases</span></div>
+  <div class="si"><div class="si-icon">💸</div><span class="si-label">Billing</span></div>
+  <div class="si-sep"></div>
+  <div class="si"><div class="si-icon">📈</div><span class="si-label">Reports</span></div>
+  <div class="si"><div class="si-icon">🎫</div><span class="si-label">Support</span><span class="si-badge">3</span></div>
+  <div class="si-sep"></div>
+  <div class="si si-bottom"><div class="si-icon">⚙</div><span class="si-label">Settings</span></div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <span class="tb-title">Customer <span>Relationship Management</span></span>
+    <div class="tb-search"><span>🔍</span><input type="text" placeholder="Search customers, subscriptions, or invoices…"></div>
+    <div class="tb-right">
+      <span class="tb-chip">System Operational</span>
+      <div class="tb-btn tb-notif">🔔</div>
+      <div class="tb-btn">🌐</div>
+      <div class="avatar">CR</div>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <!-- Page Header -->
+    <div class="page-hdr">
+      <div>
+        <h1>Customer <span>Intelligence</span> Hub</h1>
+        <div class="ts" style="margin-top:4px" id="tsEl">—</div>
+      </div>
+      <div class="page-hdr-right">
+        <button class="hdr-btn">Import Data</button>
+        <button class="hdr-btn primary">+ Add Customer</button>
+      </div>
+    </div>
+
+    <!-- KPI -->
+    <div>
+      <div class="sec-label">Business Overview</div>
+      <div class="grid-4">
+        <div class="panel kpi">
+          <div class="kpi-top"><div class="kpi-icon" style="background:rgba(91,95,255,.12);color:var(--ind)">🏢</div><span class="kpi-badge" style="background:rgba(52,211,153,.1);color:var(--green)">+3 This Month</span></div>
+          <div class="kpi-val" style="color:var(--ind)" id="k1">0</div>
+          <div class="kpi-lbl">Total Enterprise Customers</div>
+          <div class="kpi-trend" style="color:var(--green)">↑ 12% Growth YoY</div>
+          <div class="prog-wrap"><div class="prog-fill" style="width:75%;background:var(--ind)"></div></div>
+        </div>
+        <div class="panel kpi">
+          <div class="kpi-top"><div class="kpi-icon" style="background:rgba(34,211,238,.12);color:var(--cyan)">📷</div></div>
+          <div class="kpi-val" style="color:var(--cyan)" id="k2">0</div>
+          <div class="kpi-lbl">Active Cameras Managed</div>
+          <div class="kpi-trend" style="color:var(--t2)">Across 85 Locations</div>
+          <div class="prog-wrap"><div class="prog-fill" style="width:62%;background:var(--cyan)"></div></div>
+        </div>
+        <div class="panel kpi">
+          <div class="kpi-top"><div class="kpi-icon" style="background:rgba(146,77,191,.15);color:var(--vg)">💸</div></div>
+          <div class="kpi-val" style="color:var(--vg)">$<span id="k3">0</span>k</div>
+          <div class="kpi-lbl">Monthly Recurring Revenue</div>
+          <div class="kpi-trend" style="color:var(--green)">↑ Up $2.4k from last mo.</div>
+          <div class="prog-wrap"><div class="prog-fill" style="width:88%;background:var(--vg)"></div></div>
+        </div>
+        <div class="panel kpi">
+          <div class="kpi-top"><div class="kpi-icon" style="background:rgba(255,77,141,.12);color:var(--mag)">📦</div><span class="kpi-badge" style="background:rgba(255,77,141,.1);color:var(--mag)">HIGH</span></div>
+          <div class="kpi-val" style="color:var(--mag)" id="k4">0</div>
+          <div class="kpi-lbl">Total Active Use Cases</div>
+          <div class="kpi-trend" style="color:var(--t2)">Most popular: Intrusion</div>
+          <div class="prog-wrap"><div class="prog-fill" style="width:45%;background:var(--mag)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layout: Table | Sidebar -->
+    <div class="row row-7-3">
+      <!-- Customer Table -->
+      <div class="panel">
+        <div class="panel-hdr">
+          <div style="display:flex;align-items:center;gap:12px">
+            <h3>Enterprise Accounts</h3>
+            <span class="tb-chip" style="font-size:10px;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);color:var(--t2)">42 Active</span>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="hdr-btn" style="font-size:11px;padding:5px 10px">Filter</button>
+            <button class="hdr-btn" style="font-size:11px;padding:5px 10px">Export CSV</button>
+          </div>
+        </div>
+        <table class="c-table">
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Subscription Plan</th>
+              <th>Active Cameras</th>
+              <th>Status</th>
+              <th>Use Cases</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="c-name">
+                  <div class="c-avatar" style="color:var(--vg);background:rgba(146,77,191,.1)">AC</div>
+                  <div>
+                    <div>Acme Corporation</div>
+                    <div class="c-email">admin@acme.com</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="c-plan">Enterprise Tier 1</span></td>
+              <td style="font-family:'JetBrains Mono',monospace;color:var(--t1)">124<span style="color:var(--t2);font-size:10px">/150</span></td>
+              <td><span class="pill p-active">Active</span></td>
+              <td>
+                <div class="uc-tags">
+                  <span class="uc-tag">Intrusion</span>
+                  <span class="uc-tag">Fire</span>
+                  <span class="uc-tag">+3</span>
+                </div>
+              </td>
+              <td><button class="c-action-btn">Manage</button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="c-name">
+                  <div class="c-avatar" style="color:var(--cyan);background:rgba(34,211,238,.1)">GL</div>
+                  <div>
+                    <div>Global Logistics HQ</div>
+                    <div class="c-email">security@globallogistics.com</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="c-plan">Pro Tier 2</span></td>
+              <td style="font-family:'JetBrains Mono',monospace;color:var(--t1)">45<span style="color:var(--t2);font-size:10px">/50</span></td>
+              <td><span class="pill p-active">Active</span></td>
+              <td>
+                <div class="uc-tags">
+                  <span class="uc-tag">ANPR</span>
+                  <span class="uc-tag">Loitering</span>
+                </div>
+              </td>
+              <td><button class="c-action-btn">Manage</button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="c-name">
+                  <div class="c-avatar" style="color:var(--ind);background:rgba(91,95,255,.1)">RM</div>
+                  <div>
+                    <div>Retail Mall Partners</div>
+                    <div class="c-email">ops@retailmall.io</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="c-plan">Enterprise Tier 3</span></td>
+              <td style="font-family:'JetBrains Mono',monospace;color:var(--t1)">312<span style="color:var(--t2);font-size:10px">/500</span></td>
+              <td><span class="pill p-pending">Past Due</span></td>
+              <td>
+                <div class="uc-tags">
+                  <span class="uc-tag">Crowd</span>
+                  <span class="uc-tag">Parking</span>
+                  <span class="uc-tag">+4</span>
+                </div>
+              </td>
+              <td><button class="c-action-btn">Manage</button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="c-name">
+                  <div class="c-avatar" style="color:var(--mag);background:rgba(255,77,141,.1)">SS</div>
+                  <div>
+                    <div>Secure Storage Inc</div>
+                    <div class="c-email">admin@securestorage.net</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="c-plan">Starter</span></td>
+              <td style="font-family:'JetBrains Mono',monospace;color:var(--t1)">0<span style="color:var(--t2);font-size:10px">/10</span></td>
+              <td><span class="pill p-churn">Churned</span></td>
+              <td>
+                <div class="uc-tags">
+                  <span class="uc-tag">Intrusion</span>
+                </div>
+              </td>
+              <td><button class="c-action-btn">Manage</button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="c-name">
+                  <div class="c-avatar" style="color:var(--yellow);background:rgba(251,191,36,.1)">CU</div>
+                  <div>
+                    <div>City University</div>
+                    <div class="c-email">campus.safety@cityu.edu</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="c-plan">Enterprise Tier 2</span></td>
+              <td style="font-family:'JetBrains Mono',monospace;color:var(--t1)">180<span style="color:var(--t2);font-size:10px">/250</span></td>
+              <td><span class="pill p-active">Active</span></td>
+              <td>
+                <div class="uc-tags">
+                  <span class="uc-tag">Crowd</span>
+                  <span class="uc-tag">Intrusion</span>
+                  <span class="uc-tag">+1</span>
+                </div>
+              </td>
+              <td><button class="c-action-btn">Manage</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="padding:12px 20px;border-top:1px solid rgba(255,255,255,.04);display:flex;justify-content:center">
+          <button class="hdr-btn" style="background:transparent;border:none">View All Customers →</button>
+        </div>
+      </div>
+
+      <!-- Live AI Insights & Activity Feed -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <!-- AI Insights -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <h3>AI Revenue Insights</h3>
+            <span class="tb-chip" style="font-size:10px;background:rgba(34,211,238,.1);color:var(--cyan);border-color:rgba(34,211,238,.2)">LIVE</span>
+          </div>
+          <div class="panel-body">
+            <div class="insight-card cyan">
+              <div class="insight-hdr"><span>📈</span> Upsell Opportunity</div>
+              <div class="insight-desc"><b>Retail Mall Partners</b> is nearing their 500 camera limit (312 active) and triggering frequent Crowd analytics. Recommend pitching <b>Enterprise Custom Plan</b>.</div>
+            </div>
+            <div class="insight-card mag" style="margin-bottom:0">
+              <div class="insight-hdr"><span>⚠</span> Churn Risk Detected</div>
+              <div class="insight-desc"><b>Secure Storage Inc</b> has 0 active cameras for the past 14 days and login activity has dropped by 80%. An automated check-in email has been queued.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Feed -->
+        <div class="panel" style="flex:1">
+          <div class="panel-hdr">
+            <h3>Recent Activity</h3>
+          </div>
+          <div class="panel-body">
+            <div class="act-feed">
+              <div class="act-item new">
+                <div class="act-dot">✨</div>
+                <div class="act-body">
+                  <div class="act-title"><b>TechPark Solutions</b> signed up</div>
+                  <div class="act-time">12 mins ago · Starter Plan</div>
+                </div>
+              </div>
+              <div class="act-item upg">
+                <div class="act-dot">🚀</div>
+                <div class="act-body">
+                  <div class="act-title"><b>City University</b> upgraded plan</div>
+                  <div class="act-time">1 hr ago · Tier 1 → Tier 2</div>
+                </div>
+              </div>
+              <div class="act-item alert">
+                <div class="act-dot">💸</div>
+                <div class="act-body">
+                  <div class="act-title"><b>Retail Mall</b> invoice failed</div>
+                  <div class="act-time">3 hrs ago · Amount: $1,250</div>
+                </div>
+              </div>
+              <div class="act-item">
+                <div class="act-dot">⚙</div>
+                <div class="act-body">
+                  <div class="act-title"><b>Acme Corp</b> added new use case</div>
+                  <div class="act-time">5 hrs ago · Assigned: ANPR</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+</div>
+</div>
+
+<script>
+// Timestamp
+function tick(){document.getElementById('tsEl').textContent=new Date().toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' IST'}
+tick();setInterval(tick,1000);
+
+// API Counters
+function countUp(id,target,ms,prefix=''){const el=document.getElementById(id);let s=null;function step(ts){if(!s)s=ts;const p=Math.min((ts-s)/ms,1);const e=1-Math.pow(1-p,3);el.textContent=prefix+Math.round(target*e);if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step)}
+countUp('k1',42,1500);
+countUp('k2',1405,2000);
+countUp('k3',128,1800);
+countUp('k4',18,1200);
+
+// Interaction simulation
+document.querySelectorAll('.si').forEach(i=>i.addEventListener('click',function(){document.querySelectorAll('.si').forEach(s=>s.classList.remove('active'));this.classList.add('active')}));
+</script>
+</body>
+</html>

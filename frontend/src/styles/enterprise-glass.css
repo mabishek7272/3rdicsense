@@ -1,0 +1,232 @@
+/* 
+  Enterprise Glassmorphism UI System
+  C.S.E.N.S.E 
+*/
+
+:root {
+  --bg: #0B0B0F;
+  --bg2: #12121A;
+  --panel: rgba(255, 255, 255, 0.04);
+  --violet: #924DBF;
+  --vg: #A970FF;
+  --vd: #6E2FA3;
+  --ind: #5B5FFF;
+  --cyan: #22D3EE;
+  --mag: #FF4D8D;
+  --green: #34D399;
+  --yellow: #FBBF24;
+  --t1: #EAEAF0;
+  --t2: #9A9AA6;
+  --brd: #1F1F2A;
+  --gb: rgba(255, 255, 255, 0.06);
+  --gb2: rgba(255, 255, 255, 0.08);
+}
+
+/* Base Body Application */
+.enterprise-app {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--bg);
+  color: var(--t1);
+  overflow: hidden;
+  height: 100vh;
+  display: flex;
+}
+
+/* Background Layers */
+.enterprise-bg {
+  position: fixed;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(146, 77, 191, .07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 80% 100%, rgba(34, 211, 238, .04) 0%, transparent 50%),
+    var(--bg);
+  z-index: 0;
+}
+
+.enterprise-bg.crm-bg {
+  background: 
+    radial-gradient(ellipse 80% 50% at 80% 0%, rgba(91, 95, 255, .07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 20% 100%, rgba(146, 77, 191, .05) 0%, transparent 50%),
+    var(--bg);
+}
+
+.enterprise-noise {
+  position: fixed;
+  inset: 0;
+  opacity: .02;
+  z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 128px;
+  pointer-events: none;
+}
+
+.enterprise-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Shell / Container */
+.enterprise-shell {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  height: 100vh;
+  width: 100%;
+}
+
+/* Utilities */
+.text-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Animations */
+@keyframes blink {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, .4); }
+  50% { box-shadow: 0 0 0 4px rgba(52, 211, 153, 0); }
+}
+
+@keyframes aIn {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes numGlow {
+  0%, 100% { text-shadow: none; }
+  50% { text-shadow: 0 0 20px currentColor; }
+}
+
+@keyframes pulseOut {
+  0% { opacity: .6; transform: scale(1); }
+  100% { opacity: 0; transform: scale(2.5); }
+}
+
+@keyframes rx {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: .7; }
+  50% { transform: scale(1.2); opacity: 1; }
+}
+
+@keyframes scan {
+  0% { top: 0; opacity: .5; }
+  100% { top: 100%; opacity: 0; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Glass Panel Component */
+.eg-panel {
+  background: var(--panel);
+  border: 1px solid var(--gb);
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.eg-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(169, 112, 255, .15), transparent);
+}
+
+.eg-panel-hdr {
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, .04);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.eg-panel-hdr h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--t1);
+  margin: 0;
+}
+
+.eg-panel-body {
+  padding: 16px 20px;
+}
+
+/* Scrollbars */
+.eg-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.eg-scroll::-webkit-scrollbar-thumb {
+  background: rgba(146, 77, 191, .2);
+  border-radius: 2px;
+}
+
+/* Buttons */
+.eg-btn {
+  font-size: 12px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--gb);
+  background: rgba(255, 255, 255, .04);
+  color: var(--t2);
+  cursor: pointer;
+  transition: all .2s ease;
+  font-family: inherit;
+  font-weight: 500;
+}
+
+.eg-btn:hover:not(:disabled) {
+  border-color: rgba(169, 112, 255, .3);
+  color: var(--vg);
+  background: rgba(146, 77, 191, .08);
+}
+
+.eg-btn.primary {
+  background: rgba(146, 77, 191, .15);
+  border-color: rgba(169, 112, 255, .3);
+  color: var(--vg);
+}
+
+/* Pills */
+.eg-pill {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.eg-pill.live {
+  background: rgba(34, 211, 238, .1);
+  color: var(--cyan);
+  border: 1px solid rgba(34, 211, 238, .15);
+}
+
+.eg-pill.warn {
+  background: rgba(251, 191, 36, .1);
+  color: var(--yellow);
+  border: 1px solid rgba(251, 191, 36, .15);
+}
+
+.eg-pill.alert {
+  background: rgba(255, 77, 141, .1);
+  color: var(--mag);
+  border: 1px solid rgba(255, 77, 141, .15);
+}
+
+.eg-pill.off {
+  background: rgba(255, 255, 255, .05);
+  color: var(--t2);
+  border: 1px solid rgba(255, 255, 255, .08);
+}

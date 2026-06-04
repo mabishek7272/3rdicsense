@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C.SENSE Camera Setup - Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            background: #2563eb;
+            color: white;
+            padding: 20px;
+        }
+        
+        .card-title {
+            font-size: 24px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-content {
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+        }
+        
+        .device-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .device-option {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .device-option:hover {
+            border-color: #3b82f6;
+            background: #f8fafc;
+        }
+        
+        .device-option.selected {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+        
+        .device-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .brand-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .brand-option {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .brand-option:hover {
+            border-color: #3b82f6;
+            background: #f8fafc;
+        }
+        
+        .brand-option.selected {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+        
+        .brand-logo {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        
+        .btn-primary:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        .progress-steps {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .progress-step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin: 0 10px;
+        }
+        
+        .progress-step.active {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .progress-step.completed {
+            background: #10b981;
+            color: white;
+        }
+        
+        .progress-step.pending {
+            background: #e5e7eb;
+            color: #6b7280;
+        }
+        
+        .progress-line {
+            width: 60px;
+            height: 2px;
+            background: #e5e7eb;
+            margin-top: 19px;
+        }
+        
+        .progress-line.completed {
+            background: #10b981;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-info {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+        }
+        
+        .step-content {
+            display: none;
+        }
+        
+        .step-content.active {
+            display: block;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    📹 Camera System Setup
+                </div>
+                <p style="margin-top: 10px; opacity: 0.9; font-size: 14px;">
+                    Configure your cameras for global access via DDNS
+                </p>
+            </div>
+            
+            <div class="card-content">
+                <!-- Progress Steps -->
+                <div class="progress-steps">
+                    <div class="progress-step active" id="step-indicator-1">1</div>
+                    <div class="progress-line" id="line-1"></div>
+                    <div class="progress-step pending" id="step-indicator-2">2</div>
+                    <div class="progress-line" id="line-2"></div>
+                    <div class="progress-step pending" id="step-indicator-3">3</div>
+                </div>
+
+                <!-- Step 1: Device Type Selection -->
+                <div id="step-1" class="step-content active">
+                    <h3 style="margin-bottom: 20px; text-align: center;">Select Device Type</h3>
+                    <div class="device-grid">
+                        <div class="device-option" onclick="selectDeviceType('nvr')">
+                            <div class="device-icon">🌐</div>
+                            <h4>NVR</h4>
+                            <p style="font-size: 13px; color: #6b7280; margin-top: 5px;">
+                                Network Video Recorder<br>
+                                IP camera management system
+                            </p>
+                        </div>
+                        <div class="device-option" onclick="selectDeviceType('dvr')">
+                            <div class="device-icon">📺</div>
+                            <h4>DVR</h4>
+                            <p style="font-size: 13px; color: #6b7280; margin-top: 5px;">
+                                Digital Video Recorder<br>
+                                Analog camera recorder
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Brand Selection -->
+                <div id="step-2" class="step-content">
+                    <h3 style="margin-bottom: 20px; text-align: center;">Select Camera Brand</h3>
+                    <div class="brand-grid">
+                        <div class="brand-option" onclick="selectBrand('hikvision')">
+                            <div class="brand-logo">🔷</div>
+                            <h4>Hikvision</h4>
+                            <div style="font-size: 11px; color: #6b7280; margin-top: 5px;">
+                                <span>HTTP:80</span> • <span>RTSP:554</span>
+                            </div>
+                        </div>
+                        <div class="brand-option" onclick="selectBrand('dahua')">
+                            <div class="brand-logo">🔶</div>
+                            <h4>Dahua</h4>
+                            <div style="font-size: 11px; color: #6b7280; margin-top: 5px;">
+                                <span>HTTP:80</span> • <span>RTSP:554</span>
+                            </div>
+                        </div>
+                        <div class="brand-option" onclick="selectBrand('axis')">
+                            <div class="brand-logo">🟢</div>
+                            <h4>Axis</h4>
+                            <div style="font-size: 11px; color: #6b7280; margin-top: 5px;">
+                                <span>HTTP:80</span> • <span>RTSP:554</span>
+                            </div>
+                        </div>
+                        <div class="brand-option" onclick="selectBrand('generic')">
+                            <div class="brand-logo">⚪</div>
+                            <h4>Generic</h4>
+                            <div style="font-size: 11px; color: #6b7280; margin-top: 5px;">
+                                <span>RTSP Stream</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Connection Details -->
+                <div id="step-3" class="step-content">
+                    <h3 style="margin-bottom: 20px; text-align: center;">Device Connection Details</h3>
+                    
+                    <div class="alert alert-info">
+                        <strong>Selected:</strong> <span id="selected-config">None</span><br>
+                        <strong>Discovery Protocol:</strong> HTTP via LAN<br>
+                        <strong>Stream Protocol:</strong> RTSP via DDNS
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="ip">Device IP Address</label>
+                            <input type="text" id="ip" class="form-input" placeholder="192.168.1.100" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="port">HTTP Port</label>
+                            <input type="text" id="port" class="form-input" value="80">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="username">Username</label>
+                            <input type="text" id="username" class="form-input" placeholder="admin" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="password">Password</label>
+                            <input type="password" id="password" class="form-input" placeholder="password" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="rtspPort">RTSP Port</label>
+                            <input type="text" id="rtspPort" class="form-input" value="554">
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info" style="margin-top: 20px;">
+                        <strong>Setup Process:</strong>
+                        <ol style="margin-top: 10px; padding-left: 20px;">
+                            <li>HTTP connection to device via LAN</li>
+                            <li>Discover available cameras/channels</li>
+                            <li>Generate DDNS hostnames for each camera</li>
+                            <li>Register RTSP URLs with backend</li>
+                            <li>Test DDNS stream connections</li>
+                            <li>Setup complete - cameras accessible globally</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="buttons">
+                    <button class="btn btn-secondary" id="backBtn" onclick="goBack()" style="display: none;">
+                        ← Back
+                    </button>
+                    <button class="btn btn-primary" id="nextBtn" onclick="goNext()" disabled>
+                        Next →
+                    </button>
+                    <button class="btn btn-primary" id="setupBtn" onclick="startSetup()" style="display: none;">
+                        📹 Start Camera Setup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let selectedDeviceType = '';
+        let selectedBrand = '';
+        
+        const brandConfigs = {
+            hikvision: { name: 'Hikvision', logo: '🔷', ports: { http: 80, rtsp: 554 } },
+            dahua: { name: 'Dahua', logo: '🔶', ports: { http: 80, rtsp: 554 } },
+            axis: { name: 'Axis', logo: '🟢', ports: { http: 80, rtsp: 554 } },
+            generic: { name: 'Generic RTSP', logo: '⚪', ports: { http: 80, rtsp: 554 } }
+        };
+
+        function selectDeviceType(type) {
+            selectedDeviceType = type;
+            
+            // Update UI
+            document.querySelectorAll('.device-option').forEach(el => el.classList.remove('selected'));
+            event.target.closest('.device-option').classList.add('selected');
+            
+            // Enable next button
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function selectBrand(brand) {
+            selectedBrand = brand;
+            
+            // Update UI
+            document.querySelectorAll('.brand-option').forEach(el => el.classList.remove('selected'));
+            event.target.closest('.brand-option').classList.add('selected');
+            
+            // Update ports based on brand
+            const config = brandConfigs[brand];
+            document.getElementById('port').value = config.ports.http;
+            document.getElementById('rtspPort').value = config.ports.rtsp;
+            
+            // Enable next button
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function updateStepIndicators() {
+            for (let i = 1; i <= 3; i++) {
+                const indicator = document.getElementById(`step-indicator-${i}`);
+                const line = document.getElementById(`line-${i}`);
+                
+                if (i < currentStep) {
+                    indicator.className = 'progress-step completed';
+                    if (line) line.className = 'progress-line completed';
+                } else if (i === currentStep) {
+                    indicator.className = 'progress-step active';
+                } else {
+                    indicator.className = 'progress-step pending';
+                }
+            }
+        }
+
+        function showStep(step) {
+            // Hide all steps
+            document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+            
+            // Show current step
+            document.getElementById(`step-${step}`).classList.add('active');
+            
+            // Update buttons
+            const backBtn = document.getElementById('backBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const setupBtn = document.getElementById('setupBtn');
+            
+            if (step === 1) {
+                backBtn.style.display = 'none';
+                nextBtn.style.display = 'inline-block';
+                setupBtn.style.display = 'none';
+                nextBtn.disabled = !selectedDeviceType;
+            } else if (step === 2) {
+                backBtn.style.display = 'inline-block';
+                nextBtn.style.display = 'inline-block';
+                setupBtn.style.display = 'none';
+                nextBtn.disabled = !selectedBrand;
+            } else if (step === 3) {
+                backBtn.style.display = 'inline-block';
+                nextBtn.style.display = 'none';
+                setupBtn.style.display = 'inline-block';
+                
+                // Update selected config display
+                const config = brandConfigs[selectedBrand];
+                document.getElementById('selected-config').textContent = 
+                    `${config.name} ${selectedDeviceType.toUpperCase()}`;
+            }
+            
+            updateStepIndicators();
+        }
+
+        function goNext() {
+            if (currentStep < 3) {
+                currentStep++;
+                showStep(currentStep);
+            }
+        }
+
+        function goBack() {
+            if (currentStep > 1) {
+                currentStep--;
+                showStep(currentStep);
+            }
+        }
+
+        function validateStep3() {
+            const ip = document.getElementById('ip').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            return ip && username && password;
+        }
+
+        function startSetup() {
+            if (!validateStep3()) {
+                alert('Please fill in all required fields (IP, Username, Password)');
+                return;
+            }
+
+            const setupData = {
+                deviceType: selectedDeviceType,
+                brand: selectedBrand,
+                ip: document.getElementById('ip').value.trim(),
+                username: document.getElementById('username').value.trim(),
+                password: document.getElementById('password').value.trim(),
+                port: document.getElementById('port').value.trim(),
+                rtspPort: document.getElementById('rtspPort').value.trim()
+            };
+
+            // Create setup URL with parameters
+            const setupUrl = `camera-setup-window.html?${new URLSearchParams(setupData).toString()}`;
+            
+            // Open popup window for camera setup
+            const setupWindow = window.open(
+                setupUrl,
+                'CameraSetup',
+                'width=1000,height=750,scrollbars=yes,resizable=yes,toolbar=no,location=no,directories=no,status=no,menubar=no'
+            );
+            
+            if (setupWindow) {
+                // Listen for completion message
+                const handleMessage = (event) => {
+                    if (event.origin !== window.location.origin) return;
+                    
+                    if (event.data.type === 'CAMERA_SETUP_COMPLETE') {
+                        console.log('Camera setup completed:', event.data);
+                        alert(`Camera setup completed successfully!\n\nCameras registered: ${event.data.cameras.length}\nDevice: ${event.data.brand} ${event.data.deviceType.toUpperCase()}\nIP: ${event.data.deviceIp}`);
+                        window.removeEventListener('message', handleMessage);
+                    }
+                };
+                
+                window.addEventListener('message', handleMessage);
+            } else {
+                alert('Please allow popups for this site to open the camera setup window.');
+            }
+        }
+
+        // Initialize
+        showStep(currentStep);
+    </script>
+</body>
+</html>

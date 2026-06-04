@@ -1,0 +1,23 @@
+{
+  "apps": [
+    {
+      "name": "csense-detection-secure",
+      "script": "detection_service_fixed.py",
+      "interpreter": "/var/www/csense/backend/venv/bin/python",
+      "cwd": "/var/www/csense/backend",
+      "instances": 1,
+      "exec_mode": "fork",
+      "watch": false,
+      "max_memory_restart": "1G",
+      "env_file": ".env.production",
+      "env": {
+        "PYTHONPATH": "/var/www/csense/backend"
+      },
+      "log_file": "/home/ubuntu/.pm2/logs/csense-detection-secure.log",
+      "out_file": "/home/ubuntu/.pm2/logs/csense-detection-secure-out.log",
+      "error_file": "/home/ubuntu/.pm2/logs/csense-detection-secure-error.log",
+      "merge_logs": true,
+      "time": true
+    }
+  ]
+}

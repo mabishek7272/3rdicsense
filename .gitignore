@@ -1,0 +1,73 @@
+# Virtual environments
+venv/
+venv1/
+env/
+.env
+.venv/
+*/venv/
+*/venv1/
+*/env/
+csense/CsenseAgent/venv/
+csense/CsenseAgent/venv1/
+csense/backend/venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+*/lib/
+*/lib64/
+!csense_mobile/lib/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Node modules
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Sensitive key files
+*.pem
+
+# Large binaries, models, and archives
+*.exe
+*.zip
+*.rar
+*.tar.gz
+*.pt
+*.onnx
+*.h5
+*.engine
+
+# Secret credentials and configuration keys
+*service-account-key.json
+vapid_keys.json

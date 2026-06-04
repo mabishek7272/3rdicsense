@@ -1,0 +1,34 @@
+﻿[16:28:39] ≡ƒÜÇ Starting comprehensive lazy loading verification...
+≡ƒöä Initializing optimized detection model manager (True Lazy Loading)...
+≡ƒÆ╗ Using CPU processing
+Γ¥î Failed to load zones: localhost:27017: [WinError 10061] No connection could be made because the target machine actively refused it (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms), Timeout: 30s, Topology Description: <TopologyDescription id: 69ce4bef9dc3e7ae0e2b2ea0, topology_type: Unknown, servers: [<ServerDescription ('localhost', 27017) server_type: Unknown, rtt: None, error=AutoReconnect('localhost:27017: [WinError 10061] No connection could be made because the target machine actively refused it (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms)')>]>
+Γ£à Restricted Area - PH Model loaded
+Γ£à Detection Manager ready (Models will load on first request)
+Γ£à Main Detection Manager initialized
+Γ£à Detection Manager has 12 models: ['anpr', 'crowd_detection', 'enhanced_loitering', 'fall_detection', 'fire_detection', 'intrusion_detection', 'loitering_detection', 'parking_analysis', 'restricted_area_ph', 'theft_detection', 'worker_time_tracking', 'zone_intrusion_detection']
+≡ƒöì restricted_area_ph enabled status: True
+Γ£à Final available models: ['anpr', 'crowd_detection', 'enhanced_loitering', 'fall_detection', 'fire_detection', 'intrusion_detection', 'loitering_detection', 'parking_analysis', 'restricted_area_ph', 'theft_detection', 'worker_time_tracking', 'zone_intrusion_detection']
+≡ƒç╡≡ƒç¡ RESTRICTED AREA PH STATUS: ENABLED
+Γ£à Using existing detection manager instance with models: ['restricted_area_ph']
+≡ƒöì Restricted Area PH model status: ENABLED
+[16:29:25] ≡ƒôè Initial memory: 328.94 MB
+≡ƒöä Initializing optimized detection model manager (True Lazy Loading)...
+≡ƒÆ╗ Using CPU processing
+Γ£à Detection Manager ready (Models will load on first request)
+[16:29:25] Γ£à Manager initialized in 0.0015s
+[16:29:25] ≡ƒôè Memory after init: 329.00 MB (diff: 0.07 MB)
+[16:29:25] ≡ƒôï Available models (12): ['anpr', 'crowd_detection', 'enhanced_loitering', 'fall_detection', 'fire_detection', 'intrusion_detection', 'loitering_detection', 'parking_analysis', 'restricted_area_ph', 'theft_detection', 'worker_time_tracking', 'zone_intrusion_detection']
+[16:29:25] Γ£à 'restricted_area_ph' found in available models
+[16:29:25] Γ£à 'restricted_area_ph' found in manager.models (pre-registered)
+[16:29:25] Γ£à 'fire_detection' is currently lazy (not in memory)
+[16:29:25] --- Triggering Lazy Load for 'fire_detection' ---
+ΓÅ│ Lazy loading model for 'fire_detection'...
+Γ£à Local Fire Detection Model loaded
+ΓÜá∩╕Å Roboflow API disabled for NumPy compatibility
+Γ£à Fire Detection Model loaded (Local + Roboflow)
+Γ£à Loaded 'fire_detection' in 0.53s
+[16:29:25] Γ£à Loaded 'fire_detection' in 0.5318s
+[16:29:25] ≡ƒôè Current memory: 453.40 MB
+[16:29:25] Γ£à Re-retrieved 'fire_detection' from cache in 0.00000000s
+[16:29:27] --- Final check complete ---
+[16:29:27] ≡ƒÄë Final memory usage: 453.40 MB

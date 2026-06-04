@@ -1,0 +1,4 @@
+[1mC.SENSE Environment Configuration Validator[0m
+==================================================
+
+[1m1. Checking Required Environment Variables[0m

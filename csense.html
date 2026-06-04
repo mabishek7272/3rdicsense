@@ -1,0 +1,3553 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C.S.E.N.S.E — Enterprise Architecture Canvas</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #0B0B0F;
+            --bg-lift: #12121A;
+            --glass-bg: rgba(255, 255, 255, 0.04);
+            --glass-bg-hover: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.07);
+            --glass-border-hover: rgba(255, 255, 255, 0.14);
+            --violet-core: #924DBF;
+            --violet-glow: #A970FF;
+            --violet-deep: #6E2FA3;
+            --indigo: #5B5FFF;
+            --cyan: #22D3EE;
+            --magenta: #FF4D8D;
+            --text-primary: #EAEAF0;
+            --text-secondary: #9A9AA6;
+            --text-tertiary: #5E5E6E;
+            --divider: #1F1F2A;
+            --success: #34D399;
+            --warning: #FBBF24;
+            --danger: #FF4D8D;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --blur: 20px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* === SCROLLBAR === */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(146, 77, 191, 0.3);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(146, 77, 191, 0.5);
+        }
+
+        /* === BACKGROUND SYSTEM === */
+        .bg-system {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bg-system::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 60% 50% at 50% 40%, rgba(146, 77, 191, 0.06) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 30% at 70% 60%, rgba(34, 211, 238, 0.03) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 30% 70%, rgba(91, 95, 255, 0.03) 0%, transparent 60%);
+        }
+
+        .bg-noise {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 128px 128px;
+        }
+
+        /* === RING ANIMATION SYSTEM === */
+        .ring-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 600px;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.12;
+            transition: opacity 0.8s ease;
+        }
+
+        .ring-container.pulse {
+            opacity: 0.2;
+        }
+
+        .ring-outer {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 1px solid transparent;
+            border-top-color: var(--violet-core);
+            border-right-color: rgba(146, 77, 191, 0.3);
+            animation: ringOuterRotate 30s linear infinite;
+        }
+
+        .ring-outer::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 50%;
+            border: 1px dashed rgba(146, 77, 191, 0.15);
+            animation: ringOuterRotate 45s linear infinite reverse;
+        }
+
+        .ring-outer::after {
+            content: '';
+            position: absolute;
+            inset: 8px;
+            border-radius: 50%;
+            border: 1px solid transparent;
+            border-bottom-color: var(--cyan);
+            border-left-color: rgba(34, 211, 238, 0.2);
+            animation: ringOuterRotate 20s linear infinite reverse;
+        }
+
+        .ring-middle {
+            position: absolute;
+            inset: 60px;
+            border-radius: 50%;
+            border: 1.5px solid transparent;
+            border-top-color: var(--violet-glow);
+            animation: ringMiddleRotate 15s linear infinite;
+        }
+
+        .ring-middle::after {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border-radius: 50%;
+            border: 1px solid rgba(169, 112, 255, 0.2);
+            animation: ringMiddleRotate 22s linear infinite reverse;
+        }
+
+        .ring-inner {
+            position: absolute;
+            inset: 140px;
+            border-radius: 50%;
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            animation: ringInnerRotate 12s linear infinite reverse;
+        }
+
+        .ring-core {
+            position: absolute;
+            inset: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(34, 211, 238, 0.15) 0%, rgba(146, 77, 191, 0.08) 50%, transparent 70%);
+            animation: coreBreathe 4s ease-in-out infinite;
+        }
+
+        /* Tick marks */
+        .ring-ticks {
+            position: absolute;
+            inset: 0;
+            animation: ringOuterRotate 60s linear infinite;
+        }
+
+        .ring-tick {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 1px;
+            height: 12px;
+            background: var(--violet-core);
+            transform-origin: 0 300px;
+            opacity: 0.4;
+        }
+
+        @keyframes ringOuterRotate {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes ringMiddleRotate {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes ringInnerRotate {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes coreBreathe {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.6;
+            }
+
+            50% {
+                transform: scale(1.15);
+                opacity: 1;
+            }
+        }
+
+        /* === PARTICLES === */
+        .particle-field {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            border-radius: 50%;
+            background: var(--violet-glow);
+            opacity: 0;
+            animation: particleDrift linear infinite;
+        }
+
+        @keyframes particleDrift {
+            0% {
+                opacity: 0;
+                transform: translateY(0) translateX(0);
+            }
+
+            10% {
+                opacity: 0.6;
+            }
+
+            90% {
+                opacity: 0.6;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh) translateX(50px);
+            }
+        }
+
+        /* === LAYOUT === */
+        .app-shell {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+        }
+
+        /* Top bar */
+        .top-bar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(11, 11, 15, 0.85);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 0 32px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--violet-deep), var(--violet-core));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 1px;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-mark::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 40%, rgba(34, 211, 238, 0.2) 100%);
+        }
+
+        .logo-text {
+            font-weight: 600;
+            font-size: 16px;
+            letter-spacing: 2px;
+            color: var(--text-primary);
+        }
+
+        .logo-text span {
+            color: var(--violet-glow);
+        }
+
+        .logo-badge {
+            font-size: 10px;
+            font-weight: 500;
+            padding: 3px 8px;
+            border-radius: 20px;
+            background: rgba(146, 77, 191, 0.15);
+            color: var(--violet-glow);
+            border: 1px solid rgba(146, 77, 191, 0.2);
+            letter-spacing: 0.5px;
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .top-bar-meta {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: statusPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes statusPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 4px rgba(52, 211, 153, 0);
+            }
+        }
+
+        /* Tab navigation */
+        .tab-nav {
+            position: sticky;
+            top: 64px;
+            z-index: 99;
+            background: rgba(11, 11, 15, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 0 32px;
+            display: flex;
+            gap: 4px;
+            height: 52px;
+            align-items: stretch;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 20px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            position: relative;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .tab-btn.active {
+            color: var(--violet-glow);
+            border-bottom-color: var(--violet-glow);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 20px;
+            right: 20px;
+            height: 2px;
+            background: var(--violet-glow);
+            box-shadow: 0 0 12px var(--violet-glow);
+        }
+
+        .tab-btn i {
+            font-size: 12px;
+        }
+
+        .tab-count {
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 10px;
+            background: rgba(146, 77, 191, 0.15);
+            color: var(--violet-glow);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Content area */
+        .content-area {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 32px 120px;
+        }
+
+        .doc-section {
+            display: none;
+        }
+
+        .doc-section.active {
+            display: block;
+            animation: sectionIn 0.4s ease;
+        }
+
+        @keyframes sectionIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* === GLASS PANELS === */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--blur));
+            -webkit-backdrop-filter: blur(var(--blur));
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            transition: all 0.3s ease;
+        }
+
+        .glass:hover {
+            background: var(--glass-bg-hover);
+            border-color: var(--glass-border-hover);
+        }
+
+        .glass-strong {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+        }
+
+        /* === TYPOGRAPHY === */
+        .doc-hero {
+            margin-bottom: 48px;
+            position: relative;
+        }
+
+        .doc-hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--violet-glow);
+            margin-bottom: 16px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: rgba(146, 77, 191, 0.1);
+            border: 1px solid rgba(146, 77, 191, 0.15);
+        }
+
+        .doc-hero h1 {
+            font-size: 42px;
+            font-weight: 700;
+            line-height: 1.15;
+            letter-spacing: -1px;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--violet-glow) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .doc-hero p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            max-width: 700px;
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 600;
+            margin: 48px 0 20px;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h2 .section-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        h2 .violet-icon {
+            background: rgba(146, 77, 191, 0.15);
+            color: var(--violet-glow);
+        }
+
+        h2 .cyan-icon {
+            background: rgba(34, 211, 238, 0.12);
+            color: var(--cyan);
+        }
+
+        h2 .magenta-icon {
+            background: rgba(255, 77, 141, 0.12);
+            color: var(--magenta);
+        }
+
+        h2 .indigo-icon {
+            background: rgba(91, 95, 255, 0.12);
+            color: var(--indigo);
+        }
+
+        h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 32px 0 12px;
+            color: var(--text-primary);
+        }
+
+        h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin: 24px 0 8px;
+            color: var(--text-primary);
+        }
+
+        p {
+            font-size: 14px;
+            line-height: 1.75;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .lead {
+            font-size: 15px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        /* === BLOCK ELEMENTS === */
+        .section-block {
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+
+        .section-block.compact {
+            padding: 20px 24px;
+        }
+
+        .callout {
+            padding: 18px 22px;
+            border-radius: var(--radius-md);
+            margin: 20px 0;
+            font-size: 13px;
+            line-height: 1.7;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+
+        .callout i {
+            margin-top: 2px;
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+
+        .callout-danger {
+            background: rgba(255, 77, 141, 0.06);
+            border: 1px solid rgba(255, 77, 141, 0.15);
+            color: #FF8BAA;
+        }
+
+        .callout-warning {
+            background: rgba(251, 191, 36, 0.06);
+            border: 1px solid rgba(251, 191, 36, 0.15);
+            color: #FCD34D;
+        }
+
+        .callout-info {
+            background: rgba(34, 211, 238, 0.05);
+            border: 1px solid rgba(34, 211, 238, 0.12);
+            color: #67E8F9;
+        }
+
+        .callout-note {
+            background: rgba(146, 77, 191, 0.06);
+            border: 1px solid rgba(146, 77, 191, 0.15);
+            color: var(--violet-glow);
+        }
+
+        /* Code blocks */
+        .code-block {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--divider);
+            border-radius: var(--radius-md);
+            padding: 20px 24px;
+            margin: 16px 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .code-block .lang-tag {
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            font-size: 10px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .code-block .kw {
+            color: var(--violet-glow);
+        }
+
+        .code-block .str {
+            color: var(--cyan);
+        }
+
+        .code-block .cm {
+            color: var(--text-tertiary);
+            font-style: italic;
+        }
+
+        .code-block .fn {
+            color: var(--indigo);
+        }
+
+        .code-block .num {
+            color: var(--warning);
+        }
+
+        .code-block .op {
+            color: var(--magenta);
+        }
+
+        /* Tables */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 16px 0;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--glass-border);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .data-table thead th {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--glass-border);
+            white-space: nowrap;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table tbody td {
+            padding: 10px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            color: var(--text-secondary);
+            vertical-align: top;
+        }
+
+        .data-table tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        .data-table tbody tr:hover {
+            background: rgba(146, 77, 191, 0.04);
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Status badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-violet {
+            background: rgba(146, 77, 191, 0.15);
+            color: var(--violet-glow);
+        }
+
+        .badge-cyan {
+            background: rgba(34, 211, 238, 0.12);
+            color: var(--cyan);
+        }
+
+        .badge-magenta {
+            background: rgba(255, 77, 141, 0.12);
+            color: var(--magenta);
+        }
+
+        .badge-indigo {
+            background: rgba(91, 95, 255, 0.12);
+            color: var(--indigo);
+        }
+
+        .badge-green {
+            background: rgba(52, 211, 153, 0.12);
+            color: var(--success);
+        }
+
+        .badge-yellow {
+            background: rgba(251, 191, 36, 0.12);
+            color: var(--warning);
+        }
+
+        .badge-red {
+            background: rgba(255, 77, 141, 0.12);
+            color: var(--danger);
+        }
+
+        .badge-dim {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-tertiary);
+        }
+
+        /* Lists */
+        .doc-list {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0;
+        }
+
+        .doc-list li {
+            position: relative;
+            padding: 6px 0 6px 20px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .doc-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 14px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--violet-core);
+        }
+
+        .doc-list.cyan li::before {
+            background: var(--cyan);
+        }
+
+        .doc-list.magenta li::before {
+            background: var(--magenta);
+        }
+
+        /* Numbered list */
+        .doc-list-num {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0;
+            counter-reset: listnum;
+        }
+
+        .doc-list-num li {
+            position: relative;
+            padding: 8px 0 8px 36px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            counter-increment: listnum;
+        }
+
+        .doc-list-num li::before {
+            content: counter(listnum, decimal-leading-zero);
+            position: absolute;
+            left: 0;
+            top: 7px;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: rgba(146, 77, 191, 0.12);
+            color: var(--violet-glow);
+            font-size: 11px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Grid layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        /* Metric cards */
+        .metric-card {
+            padding: 22px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 4px;
+        }
+
+        .metric-value.violet {
+            color: var(--violet-glow);
+        }
+
+        .metric-value.cyan {
+            color: var(--cyan);
+        }
+
+        .metric-value.magenta {
+            color: var(--magenta);
+        }
+
+        .metric-value.indigo {
+            color: var(--indigo);
+        }
+
+        .metric-value.green {
+            color: var(--success);
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Flow diagram */
+        .flow-diagram {
+            padding: 28px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .flow-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .flow-box {
+            padding: 12px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            text-align: center;
+            min-width: 140px;
+        }
+
+        .flow-box.violet-flow {
+            background: rgba(146, 77, 191, 0.15);
+            border: 1px solid rgba(146, 77, 191, 0.25);
+            color: var(--violet-glow);
+        }
+
+        .flow-box.cyan-flow {
+            background: rgba(34, 211, 238, 0.1);
+            border: 1px solid rgba(34, 211, 238, 0.2);
+            color: var(--cyan);
+        }
+
+        .flow-box.magenta-flow {
+            background: rgba(255, 77, 141, 0.1);
+            border: 1px solid rgba(255, 77, 141, 0.2);
+            color: var(--magenta);
+        }
+
+        .flow-box.indigo-flow {
+            background: rgba(91, 95, 255, 0.1);
+            border: 1px solid rgba(91, 95, 255, 0.2);
+            color: var(--indigo);
+        }
+
+        .flow-box.dim-flow {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+        }
+
+        .flow-arrow {
+            color: var(--text-tertiary);
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .flow-arrow-down {
+            color: var(--text-tertiary);
+            font-size: 14px;
+            text-align: center;
+            padding: 8px 0;
+        }
+
+        .flow-branch {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Architecture layers */
+        .arch-layer {
+            padding: 20px 24px;
+            margin: 8px 0;
+            border-radius: var(--radius-md);
+            position: relative;
+        }
+
+        .arch-layer::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            border-radius: 3px;
+        }
+
+        .arch-layer.violet-layer {
+            background: rgba(146, 77, 191, 0.05);
+        }
+
+        .arch-layer.violet-layer::before {
+            background: var(--violet-core);
+        }
+
+        .arch-layer.cyan-layer {
+            background: rgba(34, 211, 238, 0.04);
+        }
+
+        .arch-layer.cyan-layer::before {
+            background: var(--cyan);
+        }
+
+        .arch-layer.indigo-layer {
+            background: rgba(91, 95, 255, 0.04);
+        }
+
+        .arch-layer.indigo-layer::before {
+            background: var(--indigo);
+        }
+
+        .arch-layer.magenta-layer {
+            background: rgba(255, 77, 141, 0.04);
+        }
+
+        .arch-layer.magenta-layer::before {
+            background: var(--magenta);
+        }
+
+        .arch-layer-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .arch-layer.violet-layer .arch-layer-title {
+            color: var(--violet-glow);
+        }
+
+        .arch-layer.cyan-layer .arch-layer-title {
+            color: var(--cyan);
+        }
+
+        .arch-layer.indigo-layer .arch-layer-title {
+            color: var(--indigo);
+        }
+
+        .arch-layer.magenta-layer .arch-layer-title {
+            color: var(--magenta);
+        }
+
+        /* Color swatches */
+        .swatch-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 16px 0;
+        }
+
+        .swatch {
+            width: 80px;
+            text-align: center;
+        }
+
+        .swatch-color {
+            width: 80px;
+            height: 48px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 6px;
+        }
+
+        .swatch-label {
+            font-size: 10px;
+            color: var(--text-tertiary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Divider */
+        .doc-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, var(--divider) 20%, var(--divider) 80%, transparent 100%);
+            margin: 40px 0;
+        }
+
+        /* Shimmer loading effect for visual appeal */
+        .shimmer-line {
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.02) 25%, rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0.02) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+            margin: 6px 0;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        /* Inline code */
+        code:not(.code-block code) {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            padding: 2px 7px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--violet-glow);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* TOC sidebar for each section */
+        .toc-mini {
+            position: sticky;
+            top: 140px;
+            max-height: calc(100vh - 180px);
+            overflow-y: auto;
+            padding: 20px;
+            font-size: 12px;
+        }
+
+        .toc-mini a {
+            display: block;
+            padding: 5px 12px;
+            color: var(--text-tertiary);
+            text-decoration: none;
+            border-left: 2px solid transparent;
+            transition: all 0.2s ease;
+            line-height: 1.6;
+        }
+
+        .toc-mini a:hover {
+            color: var(--text-secondary);
+            border-left-color: var(--glass-border-hover);
+        }
+
+        .toc-mini a.active {
+            color: var(--violet-glow);
+            border-left-color: var(--violet-glow);
+            background: rgba(146, 77, 191, 0.06);
+        }
+
+        .toc-mini-title {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-tertiary);
+            margin-bottom: 12px;
+            padding-left: 12px;
+        }
+
+        /* Two col layout */
+        .two-col {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 32px;
+        }
+
+        /* Progress bars */
+        .progress-bar {
+            height: 4px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.06);
+            margin: 8px 0 16px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 1s ease;
+        }
+
+        .progress-fill.violet {
+            background: linear-gradient(90deg, var(--violet-deep), var(--violet-glow));
+        }
+
+        .progress-fill.cyan {
+            background: linear-gradient(90deg, rgba(34, 211, 238, 0.5), var(--cyan));
+        }
+
+        .progress-fill.magenta {
+            background: linear-gradient(90deg, rgba(255, 77, 141, 0.5), var(--magenta));
+        }
+
+        .progress-fill.indigo {
+            background: linear-gradient(90deg, rgba(91, 95, 255, 0.5), var(--indigo));
+        }
+
+        /* Tag group */
+        .tag-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .tag {
+            font-size: 11px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            cursor: default;
+        }
+
+        .tag:hover {
+            border-color: var(--violet-core);
+            color: var(--violet-glow);
+            background: rgba(146, 77, 191, 0.08);
+        }
+
+        /* Connection line diagram */
+        .conn-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 20px 0;
+        }
+
+        .conn-node {
+            padding: 10px 24px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 500;
+            text-align: center;
+            min-width: 200px;
+        }
+
+        .conn-line {
+            width: 2px;
+            height: 24px;
+            background: linear-gradient(to bottom, var(--violet-core), transparent);
+        }
+
+        .conn-line-split {
+            display: flex;
+            gap: 80px;
+            position: relative;
+        }
+
+        .conn-line-split::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 2px;
+            height: 12px;
+            background: var(--violet-core);
+            transform: translateX(-50%);
+        }
+
+        /* Section anchor offset */
+        [id] {
+            scroll-margin-top: 140px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+
+            .toc-mini {
+                display: none;
+            }
+
+            .grid-3 {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .grid-4 {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-area {
+                padding: 24px 16px 80px;
+            }
+
+            .doc-hero h1 {
+                font-size: 28px;
+            }
+
+            .grid-2,
+            .grid-3,
+            .grid-4 {
+                grid-template-columns: 1fr;
+            }
+
+            .top-bar {
+                padding: 0 16px;
+            }
+
+            .tab-nav {
+                padding: 0 16px;
+            }
+
+            .ring-container {
+                width: 300px;
+                height: 300px;
+            }
+
+            .ring-core {
+                inset: 100px;
+            }
+
+            .ring-inner {
+                inset: 70px;
+            }
+
+            .ring-middle {
+                inset: 30px;
+            }
+
+            .ring-tick {
+                transform-origin: 0 150px;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+
+            .bg-system,
+            .bg-noise,
+            .particle-field,
+            .ring-container,
+            .top-bar,
+            .tab-nav {
+                display: none !important;
+            }
+
+            body {
+                background: #fff;
+                color: #000;
+            }
+
+            .glass,
+            .glass-strong {
+                background: #f5f5f5;
+                border: 1px solid #ddd;
+                backdrop-filter: none;
+            }
+
+            .doc-hero h1 {
+                -webkit-text-fill-color: #000;
+            }
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus visible */
+        :focus-visible {
+            outline: 2px solid var(--violet-glow);
+            outline-offset: 2px;
+        }
+
+        /* Tooltip for tags */
+        .tag[data-tip] {
+            position: relative;
+        }
+
+        .tag[data-tip]:hover::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: calc(100% + 6px);
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.9);
+            color: var(--text-primary);
+            font-size: 11px;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Glow border animation on hover for important cards */
+        .glow-hover {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glow-hover::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            background: conic-gradient(from 0deg, transparent 0%, var(--violet-glow) 10%, transparent 20%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: -1;
+            animation: glowSpin 4s linear infinite;
+        }
+
+        .glow-hover:hover::after {
+            opacity: 0.15;
+        }
+
+        @keyframes glowSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Background system -->
+    <div class="bg-system"></div>
+    <div class="bg-noise"></div>
+
+    <!-- Ring animation -->
+    <div class="ring-container" id="ringSystem">
+        <div class="ring-ticks" id="ringTicks"></div>
+        <div class="ring-outer"></div>
+        <div class="ring-middle"></div>
+        <div class="ring-inner"></div>
+        <div class="ring-core"></div>
+    </div>
+
+    <!-- Particles -->
+    <div class="particle-field" id="particleField"></div>
+
+    <!-- App shell -->
+    <div class="app-shell">
+
+        <!-- Top bar -->
+        <header class="top-bar" role="banner">
+            <div class="top-bar-left">
+                <div class="logo-mark" aria-hidden="true">CS</div>
+                <span class="logo-text">C.<span>SENSE</span></span>
+                <span class="logo-badge">Architecture Canvas v2.0</span>
+            </div>
+            <div class="top-bar-right">
+                <span class="top-bar-meta"><span class="status-dot"></span> System Active</span>
+                <span class="top-bar-meta" style="color:var(--text-tertiary)">Airivu Internal</span>
+            </div>
+        </header>
+
+        <!-- Tab navigation -->
+        <nav class="tab-nav" role="tablist" aria-label="Document sections">
+            <button class="tab-btn active" role="tab" aria-selected="true" data-tab="prd" id="tab-prd">
+                <i class="fa-solid fa-scroll"></i> PRD
+                <span class="tab-count">24 sections</span>
+            </button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="design" id="tab-design">
+                <i class="fa-solid fa-palette"></i> Design Document
+                <span class="tab-count">18 sections</span>
+            </button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="techflow" id="tab-techflow">
+                <i class="fa-solid fa-diagram-project"></i> Tech Flow
+                <span class="tab-count">19 sections</span>
+            </button>
+        </nav>
+
+        <!-- Main content -->
+        <main class="content-area">
+
+            <!-- ===================== PRD ===================== -->
+            <section class="doc-section active" id="sec-prd" role="tabpanel" aria-labelledby="tab-prd">
+                <div class="two-col">
+                    <aside class="toc-mini glass" aria-label="Table of contents">
+                        <div class="toc-mini-title">Contents</div>
+                        <a href="#prd-overview" class="active">Overview</a>
+                        <a href="#prd-vision">Product Vision</a>
+                        <a href="#prd-target">Target Users</a>
+                        <a href="#prd-problems">Problem Statement</a>
+                        <a href="#prd-goals">Goals & OKRs</a>
+                        <a href="#prd-scope">Scope Definition</a>
+                        <a href="#prd-usecases">Use Cases</a>
+                        <a href="#prd-detection">Detection Models</a>
+                        <a href="#prd-notify">Notification System</a>
+                        <a href="#prd-auth">Auth & Tenancy</a>
+                        <a href="#prd-database">Database Schema</a>
+                        <a href="#prd-agent">Desktop Agent</a>
+                        <a href="#prd-crm">CRM Module</a>
+                        <a href="#prd-edge">Edge Integration</a>
+                        <a href="#prd-parking">Parking Analytics</a>
+                        <a href="#prd-api">API Architecture</a>
+                        <a href="#prd-security">Security Requirements</a>
+                        <a href="#prd-perf">Performance</a>
+                        <a href="#prd-infra">Infrastructure</a>
+                        <a href="#prd-migration">Migration Path</a>
+                        <a href="#prd-testing">Testing Strategy</a>
+                        <a href="#prd-milestones">Milestones</a>
+                        <a href="#prd-risks">Risk Register</a>
+                        <a href="#prd-metrics">Success Metrics</a>
+                        <a href="#prd-appendix">Appendix</a>
+                    </aside>
+                    <div class="doc-content">
+
+                        <div class="doc-hero">
+                            <div class="doc-hero-tag"><i class="fa-solid fa-scroll"></i> Product Requirements Document
+                            </div>
+                            <h1>C.S.E.N.S.E Platform Upgrade</h1>
+                            <p>Enterprise-grade AI video surveillance & analytics platform. From monolith to modular
+                                intelligence system — architecture, capabilities, and delivery roadmap.</p>
+                        </div>
+
+                        <!-- Overview -->
+                        <h2 id="prd-overview"><span class="section-icon violet-icon"><i
+                                    class="fa-solid fa-eye"></i></span> Overview</h2>
+                        <div class="section-block glass">
+                            <p class="lead"><strong>C.S.E.N.S.E</strong> (Cognitive Surveillance & Enterprise Neural
+                                Signal Engine) is a multi-tenant AI-powered video surveillance platform by Airivu. It
+                                ingests RTSP camera feeds, runs 10 detection models in real-time, stores alerts in
+                                MongoDB, and delivers push notifications via FCM and WebSocket to web and mobile
+                                clients.</p>
+                            <div class="grid-4">
+                                <div class="metric-card glass glow-hover">
+                                    <div class="metric-value violet">10</div>
+                                    <div class="metric-label">Detection Models</div>
+                                </div>
+                                <div class="metric-card glass glow-hover">
+                                    <div class="metric-value cyan">3</div>
+                                    <div class="metric-label">Camera Sources</div>
+                                </div>
+                                <div class="metric-card glass glow-hover">
+                                    <div class="metric-value magenta">2</div>
+                                    <div class="metric-label">Push Channels</div>
+                                </div>
+                                <div class="metric-card glass glow-hover">
+                                    <div class="metric-value indigo">8.8K</div>
+                                    <div class="metric-label">Backend Lines</div>
+                                </div>
+                            </div>
+                            <div class="callout callout-warning">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                <div><strong>Current State:</strong> Monolithic backend (8,787 lines in single file),
+                                    detection service pegged at 100% CPU, plaintext passwords, publicly exposed
+                                    Redis/PostgreSQL. This PRD addresses a complete architectural overhaul.</div>
+                            </div>
+                        </div>
+
+                        <!-- Vision -->
+                        <h2 id="prd-vision"><span class="section-icon cyan-icon"><i
+                                    class="fa-solid fa-bullseye"></i></span> Product Vision</h2>
+                        <div class="section-block glass">
+                            <blockquote
+                                style="border-left:3px solid var(--violet-core);padding-left:20px;margin:16px 0;font-style:italic;color:var(--text-primary);font-size:16px;line-height:1.7;">
+                                "Transform C.S.E.N.S.E from a functional surveillance tool into an intelligence system
+                                that thinks before the user does — where every pixel ingested becomes a decision signal,
+                                every alert carries context, and the platform evolves with each deployment."
+                            </blockquote>
+                            <h4>Vision Pillars</h4>
+                            <ul class="doc-list">
+                                <li><strong>Intelligence-First:</strong> Detection is table stakes. Prediction,
+                                    correlation, and autonomous response are the differentiators.</li>
+                                <li><strong>Modular by Design:</strong> Every detection model, notification channel, and
+                                    data pipeline is independently deployable and testable.</li>
+                                <li><strong>Enterprise-Grade Security:</strong> Zero-trust auth, encrypted at rest and
+                                    in transit, audit-logged every action.</li>
+                                <li><strong>Operational Observability:</strong> The platform monitors itself — model
+                                    drift, resource saturation, alert fatigue scoring.</li>
+                                <li><strong>Frictionless Scaling:</strong> From 1 camera to 10,000 without architectural
+                                    change.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Target Users -->
+                        <h2 id="prd-target"><span class="section-icon indigo-icon"><i
+                                    class="fa-solid fa-users"></i></span> Target Users</h2>
+                        <div class="table-wrap glass">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Persona</th>
+                                        <th>Role</th>
+                                        <th>Primary Need</th>
+                                        <th>Pain Point</th>
+                                        <th>Segment</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Security Operations Manager</strong></td>
+                                        <td>Enterprise security</td>
+                                        <td>Real-time threat detection across all sites</td>
+                                        <td>Too many false positives, no correlation</td>
+                                        <td><span class="badge badge-violet">Primary</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Facility Manager</strong></td>
+                                        <td>Building operations</td>
+                                        <td>Parking, crowd, fire compliance monitoring</td>
+                                        <td>Manual monitoring of 50+ cameras</td>
+                                        <td><span class="badge badge-violet">Primary</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>CRM Administrator</strong></td>
+                                        <td>Airivu internal ops</td>
+                                        <td>Customer lifecycle management</td>
+                                        <td>Fragmented tools for onboarding</td>
+                                        <td><span class="badge badge-indigo">Internal</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Reseller / Partner</strong></td>
+                                        <td>Channel sales</td>
+                                        <td>White-label deployment for clients</td>
+                                        <td>Complex setup, no self-service</td>
+                                        <td><span class="badge badge-cyan">Secondary</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Sub-User / Guard</strong></td>
+                                        <td>On-ground security</td>
+                                        <td>View assigned cameras, receive alerts</td>
+                                        <td>No mobile-first experience</td>
+                                        <td><span class="badge badge-dim">Tertiary</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Problem Statement -->
+                        <h2 id="prd-problems"><span class="section-icon magenta-icon"><i
+                                    class="fa-solid fa-bug"></i></span> Problem Statement</h2>
+                        <div class="section-block glass">
+                            <h4>Architectural Debt</h4>
+                            <ul class="doc-list magenta">
+                                <li>Single 8,787-line <code>main.py</code> contains all API routes — impossible to
+                                    maintain, test, or onboard developers.</li>
+                                <li>Detection service loads 10 YOLO models into memory on startup with no lazy loading,
+                                    queue management, or GPU optimization.</li>
+                                <li>100% CPU utilization on detection process — no frame throttling, no adaptive
+                                    inference, no batch optimization.</li>
+                            </ul>
+                            <h4>Security Vulnerabilities</h4>
+                            <ul class="doc-list magenta">
+                                <li>Plaintext password storage — <code>bcrypt</code> is imported but never called. Zero
+                                    hashing on user credentials.</li>
+                                <li>Redis (6379) and PostgreSQL (5432) publicly bound — exposed to internet with no
+                                    authentication requirement.</li>
+                                <li>No rate limiting, no request throttling, no input sanitization on zone polygon data.
+                                </li>
+                            </ul>
+                            <h4>Operational Gaps</h4>
+                            <ul class="doc-list magenta">
+                                <li>CRM frontend (PM2 IDs 10/11) stopped — customer management UI inaccessible.</li>
+                                <li>Dual-mode alert storage (individual docs + embedded arrays) causes data drift and
+                                    inconsistent queries.</li>
+                                <li>No health monitoring, no alert fatigue scoring, no model performance tracking.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Goals & OKRs -->
+                        <h2 id="prd-goals"><span class="section-icon violet-icon"><i
+                                    class="fa-solid fa-flag-checkered"></i></span> Goals & OKRs</h2>
+                        <div class="grid-2">
+                            <div class="section-block glass glow-hover">
+                                <h4 style="color:var(--violet-glow)">O1: Architectural Modularity</h4>
+                                <div class="progress-bar">
+                                    <div class="progress-fill violet" style="width:0%"></div>
+                                </div>
+                                <ul class="doc-list">
+                                    <li>Decompose <code>main.py</code> into 12+ domain routers</li>
+                                    <li>Implement dependency injection container</li>
+                                    <li>Extract detection service into standalone microservice with message queue</li>
+                                    <li>Achieve &lt;200ms cold start per router module</li>
+                                </ul>
+                            </div>
+                            <div class="section-block glass glow-hover">
+                                <h4 style="color:var(--cyan)">O2: Security Hardening</h4>
+                                <div class="progress-bar">
+                                    <div class="progress-fill cyan" style="width:0%"></div>
+                                </div>
+                                <ul class="doc-list cyan">
+                                    <li>Migrate all passwords to bcrypt with minimum cost 12</li>
+                                    <li>Bind Redis/PostgreSQL to 127.0.0.1 exclusively</li>
+                                    <li>Implement rate limiting (100 req/min per user)</li>
+                                    <li>Add audit logging for all write operations</li>
+                                </ul>
+                            </div>
+                            <div class="section-block glass glow-hover">
+                                <h4 style="color:var(--magenta)">O3: Performance Optimization</h4>
+                                <div class="progress-bar">
+                                    <div class="progress-fill magenta" style="width:0%"></div>
+                                </div>
+                                <ul class="doc-list magenta">
+                                    <li>Reduce detection CPU to &lt;60% with frame throttling</li>
+                                    <li>Implement adaptive inference (skip frames on low-activity)</li>
+                                    <li>Add GPU acceleration path (CUDA → TensorRT)</li>
+                                    <li>Achieve &lt;500ms end-to-end latency (frame → notification)</li>
+                                </ul>
+                            </div>
+                            <div class="section-block glass glow-hover">
+                                <h4 style="color:var(--indigo)">O4: Intelligence Layer</h4>
+                                <div class="progress-bar">
+                                    <div class="progress-fill indigo" style="width:0%"></div>
+                                </div>
+                                <ul class="doc-list">
+                                    <li>Add alert correlation engine (cross-camera, cross-time)</li>
+                                    <li>Implement predictive analytics (loitering → intrusion)</li>
+                                    <li>Alert fatigue scoring (suppress low-confidence repeats)</li>
+                                    <li>Live insight feed with LLM-generated suggestions</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Scope -->
+                        <h2 id="prd-scope"><span class="section-icon cyan-icon"><i
+                                    class="fa-solid fa-layer-group"></i></span> Scope Definition</h2>
+                        <div class="grid-2">
+                            <div class="section-block glass">
+                                <h4 style="color:var(--success)">In Scope (Phase 1)</h4>
+                                <ul class="doc-list">
+                                    <li>Backend decomposition into modular routers</li>
+                                    <li>Password hashing migration</li>
+                                    <li>Frame throttling & adaptive inference</li>
+                                    <li>Unified alert schema (remove dual-mode)</li>
+                                    <li>CRM frontend restoration</li>
+                                    <li>Redis/PostgreSQL binding lockdown</li>
+                                    <li>Rate limiting middleware</li>
+                                    <li>Enterprise UI redesign (login + dashboard)</li>
+                                </ul>
+                            </div>
+                            <div class="section-block glass">
+                                <h4 style="color:var(--magenta)">Out of Scope (Phase 1)</h4>
+                                <ul class="doc-list magenta">
+                                    <li>GPU server procurement</li>
+                                    <li>Mobile app rebuild (Flutter)</li>
+                                    <li>Multi-region deployment</li>
+                                    <li>White-label reseller portal</li>
+                                    <li>ONNX model retraining pipeline</li>
+                                    <li>LLM integration for insights (Phase 2)</li>
+                                    <li>Edge AI inference on camera (Phase 3)</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Use Cases -->
+                        <h2 id="prd-usecases"><span class="section-icon indigo-icon"><i
+                                    class="fa-solid fa-sitemap"></i></span> Detection Use Cases</h2>
+                        <div class="table-wrap glass">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Use Case</th>
+                                        <th>Model</th>
+                                        <th>Category</th>
+                                        <th>Confidence</th>
+                                        <th>Cooldown</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>fire_smoke_detection</code></td>
+                                        <td>Fire & Smoke Detection</td>
+                                        <td>Custom YOLO (150 epochs)</td>
+                                        <td><span class="badge badge-magenta">Alerting</span></td>
+                                        <td>0.85</td>
+                                        <td>30s</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>intrusion_after_hours</code></td>
+                                        <td>Intrusion After Hours</td>
+                                        <td>YOLOv8n (person)</td>
+                                        <td><span class="badge badge-magenta">Alerting</span></td>
+                                        <td>0.85</td>
+                                        <td>30s</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>loitering_detection</code></td>
+                                        <td>Loitering Detection</td>
+                                        <td>YOLOv8n + dwell tracking</td>
+                                        <td><span class="badge badge-magenta">Alerting</span></td>
+                                        <td>0.85</td>
+                                        <td>—</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>anpr</code></td>
+                                        <td>License Plate Recognition</td>
+                                        <td>YOLOv9 + CCT OCR</td>
+                                        <td><span class="badge badge-cyan">Analytics</span></td>
+                                        <td>0.60</td>
+                                        <td>15s</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>fall_detection</code></td>
+                                        <td>Fall Detection</td>
+                                        <td>YOLOv8m-Pose (17 keypoints)</td>
+                                        <td><span class="badge badge-magenta">Alerting</span></td>
+                                        <td>0.85</td>
+                                        <td>—</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>crowd_detection</code></td>
+                                        <td>Crowd Detection</td>
+                                        <td>YOLOv8n (person count)</td>
+                                        <td><span class="badge badge-magenta">Alerting</span></td>
+                                        <td>0.85</td>
+                                        <td>—</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>parking_analysis</code></td>
+                                        <td>Parking Analysis</td>
+                                        <td>YOLOv8n + zone polygon</td>
+                                        <td><span class="badge badge-cyan">Analytics</span></td>
+                                        <td>—</td>
+                                        <td>—</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>zone_intrusion</code></td>
+                                        <td>Zone Intrusion</td>
+                                        <td>YOLOv8n + polygon</td>
+                                        <td><span class="badge badge-magenta">Alerting</span></td>
+                                        <td>0.85</td>
+                                        <td>—</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>restricted_area_ph</code></td>
+                                        <td>Restricted Area PH</td>
+                                        <td>YOLOv8n + polygon gate</td>
+                                        <td><span class="badge badge-magenta">Alerting</span></td>
+                                        <td>0.85</td>
+                                        <td>—</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>worker_time</code></td>
+                                        <td>Worker Time Tracking</td>
+                                        <td>ANPR entry/exit</td>
+                                        <td><span class="badge badge-cyan">Analytics</span></td>
+                                        <td>0.60</td>
+                                        <td>150s</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Detection Models -->
+                        <h2 id="prd-detection"><span class="section-icon violet-icon"><i
+                                    class="fa-solid fa-brain"></i></span> Detection Model Architecture</h2>
+                        <div class="section-block glass">
+                            <h4>Model Files & Specifications</h4>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>File</th>
+                                            <th>Size</th>
+                                            <th>Format</th>
+                                            <th>Purpose</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><code>yolov8m-pose.pt</code></td>
+                                            <td>53.3 MB</td>
+                                            <td>PyTorch</td>
+                                            <td>Fall detection (medium pose)</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>yolov8n-pose.pt</code></td>
+                                            <td>6.8 MB</td>
+                                            <td>PyTorch</td>
+                                            <td>Fall detection (nano fallback)</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>yolov8n.pt</code></td>
+                                            <td>6.5 MB</td>
+                                            <td>PyTorch</td>
+                                            <td>Person detection (6 use cases)</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>optimized150.pt</code></td>
+                                            <td>52.0 MB</td>
+                                            <td>PyTorch</td>
+                                            <td>Fire & smoke (custom trained)</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>yolo-v9-t-384-license-plates-end2end.onnx</code></td>
+                                            <td>7.8 MB</td>
+                                            <td>ONNX</td>
+                                            <td>ANPR plate detector</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>cct_xs_v1_global.onnx</code></td>
+                                            <td>2.1 MB</td>
+                                            <td>ONNX</td>
+                                            <td>ANPR OCR text recognition</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="callout callout-info">
+                                <i class="fa-solid fa-microchip"></i>
+                                <div><strong>Total model payload:</strong> ~128.5 MB loaded into RAM at startup. Current
+                                    architecture loads all models eagerly — proposed: lazy loading per assigned use case
+                                    + model warm-up cache.</div>
+                            </div>
+                            <h4>Frame Processing Pipeline</h4>
+                            <div class="flow-diagram glass">
+                                <div class="flow-row">
+                                    <div class="flow-box dim-flow">base64 JPEG Frame</div>
+                                    <span class="flow-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                                    <div class="flow-box cyan-flow">cv2.imdecode()</div>
+                                    <span class="flow-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                                    <div class="flow-box violet-flow">YOLO Inference</div>
+                                    <span class="flow-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                                    <div class="flow-box violet-flow">Post-Processing</div>
+                                    <span class="flow-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                                    <div class="flow-box magenta-flow">Alert Decision</div>
+                                </div>
+                                <div class="flow-arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+                                <div class="flow-row">
+                                    <div class="flow-box indigo-flow">Save Snapshot</div>
+                                    <span class="flow-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                                    <div class="flow-box cyan-flow">MongoDB Insert</div>
+                                    <span class="flow-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                                    <div class="flow-box magenta-flow">WebSocket Broadcast</div>
+                                    <span class="flow-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                                    <div class="flow-box indigo-flow">FCM Push</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notification System -->
+                        <h2 id="prd-notify"><span class="section-icon magenta-icon"><i
+                                    class="fa-solid fa-bell"></i></span> Notification System</h2>
+                        <div class="section-block glass">
+                            <div class="flow-diagram glass" style="padding:24px;">
+                                <div class="flow-row">
+                                    <div class="flow-box magenta-flow">Detection Event</div>
+                                    <span class="flow-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                                </div>
+                                <div class="flow-arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+                                <div class="flow-row">
+                                    <div class="flow-box dim-flow" style="min-width:200px;">MongoDB: alerts.insert_one()
+                                    </div>
+                                </div>
+                                <div class="flow-arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+                                <div class="flow-row">
+                                    <div class="flow-box violet-flow" style="min-width:220px;">WebSocket: broadcast to
+                                        all connected clients</div>
+                                </div>
+                                <div class="flow-arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+                                <div class="flow-row">
+                                    <div class="flow-box indigo-flow" style="min-width:200px;">FCM:
+                                        send_alert_notification()</div>
+                                </div>
+                                <div class="flow-arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+                                <div class="flow-row" style="gap:24px;">
+                                    <div class="flow-branch">
+                                        <div class="flow-box cyan-flow">Mobile FCM<br><small
+                                                style="font-weight:400;opacity:0.7">Android high priority + APNS prio
+                                                10</small></div>
+                                    </div>
+                                    <div class="flow-branch">
+                                        <div class="flow-box indigo-flow">Web Push<br><small
+                                                style="font-weight:400;opacity:0.7">VAPID + WebpushConfig</small></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <h4>Token Lifecycle</h4>
+                            <ul class="doc-list cyan">
+                                <li>Tokens stored in <code>fcm_tokens</code> collection with <code>expires_at</code> TTL
+                                    index</li>
+                                <li><code>UnregisteredError</code> → marked <code>is_active=False</code></li>
+                                <li>Tokens &lt; 50 chars → deleted immediately</li>
+                                <li>TTL index = auto-expire without manual garbage collection</li>
+                            </ul>
+                        </div>
+
+                        <!-- Auth & Tenancy -->
+                        <h2 id="prd-auth"><span class="section-icon indigo-icon"><i
+                                    class="fa-solid fa-shield-halved"></i></span> Authentication & Multi-Tenancy</h2>
+                        <div class="section-block glass">
+                            <h4>Current Flow (Requires Migration)</h4>
+                            <div class="callout callout-danger">
+                                <i class="fa-solid fa-skull-crossbones"></i>
+                                <div><strong>CRITICAL:</strong> Passwords stored in plaintext.
+                                    <code>verify_password()</code> does <code>password == stored_password</code>. bcrypt
+                                    is imported but unused.</div>
+                            </div>
+                            <ul class="doc-list magenta">
+                                <li>JWT HS256, 1440 min (24hr) expiry, via <code>OAuth2PasswordBearer</code></li>
+                                <li>Token stored in <code>localStorage('csense_auth_token')</code></li>
+                                <li>Every request: decode JWT → lookup user → subscription check → permission check</li>
+                            </ul>
+                            <h4>Multi-Tenancy Model</h4>
+                            <div class="grid-2">
+                                <div class="glass compact" style="padding:16px;border-radius:var(--radius-sm);">
+                                    <strong style="color:var(--violet-glow);font-size:13px;">Main Account</strong>
+                                    <p style="font-size:12px;margin-top:6px;">Owns cameras, has direct access, manages
+                                        sub-users, controls subscription.</p>
+                                </div>
+                                <div class="glass compact" style="padding:16px;border-radius:var(--radius-sm);">
+                                    <strong style="color:var(--cyan);font-size:13px;">Child Account (Sub-User)</strong>
+                                    <p style="font-size:12px;margin-top:6px;">Shares parent's cameras. Camera queries
+                                        use <code>parentUserId</code> for DB fetch. Camera creation re-routes to parent.
+                                    </p>
+                                </div>
+                            </div>
+                            <h4>Proposed Auth Upgrade</h4>
+                            <ul class="doc-list">
+                                <li>bcrypt cost 12 for all password operations</li>
+                                <li>Refresh token rotation (access: 15min, refresh: 7 days)</li>
+                                <li>HttpOnly cookie for refresh token (no localStorage)</li>
+                                <li>Role-based access control (RBAC): Admin, Operator, Viewer, Guard</li>
+                                <li>Permission middleware per-camera granularity</li>
+                            </ul>
+                        </div>
+
+                        <!-- Database -->
+                        <h2 id="prd-database"><span class="section-icon cyan-icon"><i
+                                    class="fa-solid fa-database"></i></span> Database Schema</h2>
+                        <div class="section-block glass">
+                            <p class="lead"><strong>Database:</strong> MongoDB <code>csense_production_db</code> —
+                                Connection: <code>mongodb://csense_app@localhost:27017</code></p>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Collection</th>
+                                            <th>Key Fields</th>
+                                            <th>Notes</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><code>users</code></td>
+                                            <td>email, password, accountType, parentUserId, subscription_status,
+                                                fcm_token</td>
+                                            <td><span class="badge badge-red">Plaintext passwords</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>cameras</code></td>
+                                            <td>user_id, rtsp_url, rtsp_url_encrypted, assigned_usecase[],
+                                                restricted_zone</td>
+                                            <td>Zone as polygon coordinates</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>alerts</code></td>
+                                            <td>user_id, camera_id, type, confidence, image_url, metadata</td>
+                                            <td><span class="badge badge-yellow">Dual-mode storage</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>notifications</code></td>
+                                            <td>user_id, type, title, message, priority, read</td>
+                                            <td>In-app feed</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>fcm_tokens</code></td>
+                                            <td>user_id, fcm_token, is_active, expires_at</td>
+                                            <td>TTL auto-expiry</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>agents</code></td>
+                                            <td>Agent instance records</td>
+                                            <td>CsenseAgent registry</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>pair_codes</code></td>
+                                            <td>One-time pairing codes</td>
+                                            <td>1hr expiry</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>parking_zones</code></td>
+                                            <td>camera_id, zone polygons</td>
+                                            <td>Per-camera config</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>parking_events</code></td>
+                                            <td>Entry/exit/violation events</td>
+                                            <td>Timestamped</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>devices</code></td>
+                                            <td>DVR/NVR edge devices</td>
+                                            <td>Edge sync registry</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>usecase_registry</code></td>
+                                            <td>All available detection use cases</td>
+                                            <td>Seeded at startup</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="callout callout-warning">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                <div><strong>Dual-Mode Alert Drift:</strong> Alerts stored both as individual documents
+                                    in <code>alerts</code> collection AND as embedded arrays in user documents.
+                                    Proposed: single source of truth in <code>alerts</code> collection with indexed
+                                    queries.</div>
+                            </div>
+                        </div>
+
+                        <!-- Agent -->
+                        <h2 id="prd-agent"><span class="section-icon violet-icon"><i
+                                    class="fa-solid fa-desktop"></i></span> Desktop Agent (CsenseAgent)</h2>
+                        <div class="section-block glass">
+                            <div class="grid-3">
+                                <div class="glass compact"
+                                    style="padding:16px;border-radius:var(--radius-sm);text-align:center;">
+                                    <div style="font-size:28px;margin-bottom:8px;"><i class="fa-solid fa-windows"
+                                            style="color:var(--cyan);"></i></div>
+                                    <strong style="font-size:13px;">Windows EXE</strong>
+                                    <p style="font-size:11px;color:var(--text-tertiary);margin-top:4px;">Electron
+                                        packaged<br>~30 MB</p>
+                                </div>
+                                <div class="glass compact"
+                                    style="padding:16px;border-radius:var(--radius-sm);text-align:center;">
+                                    <div style="font-size:28px;margin-bottom:8px;"><i class="fa-solid fa-linux"
+                                            style="color:var(--violet-glow);"></i></div>
+                                    <strong style="font-size:13px;">Linux Binary</strong>
+                                    <p style="font-size:11px;color:var(--text-tertiary);margin-top:4px;">Same Electron
+                                        build<br>Alternative platform</p>
+                                </div>
+                                <div class="glass compact"
+                                    style="padding:16px;border-radius:var(--radius-sm);text-align:center;">
+                                    <div style="font-size:28px;margin-bottom:8px;"><i class="fa-solid fa-video"
+                                            style="color:var(--magenta);"></i></div>
+                                    <strong style="font-size:13px;">ONVIF Scan</strong>
+                                    <p style="font-size:11px;color:var(--text-tertiary);margin-top:4px;">Auto-discover
+                                        cameras<br>Local network</p>
+                                </div>
+                            </div>
+                            <h4>Pairing Flow</h4>
+                            <div class="flow-diagram glass" style="padding:20px;">
+                                <div class="flow-row">
+                                    <div class="flow-box dim-flow">Agent scans network</div>
+                                    <span class="flow-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                                    <div class="flow-box cyan-flow">Discovers cameras</div>
+                                    <span class="flow-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                                    <div class="flow-box violet-flow">Requests pair code</div>
+                                </div>
+                                <div class="flow-arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+                                <div class="flow-row">
+                                    <div class="flow-box indigo-flow">POST /api/agent/generate-pair-code</div>
+                                    <span class="flow-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                                    <div class="flow-box violet-flow">User enters code in dashboard</div>
+                                </div>
+                                <div class="flow-arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+                                <div class="flow-row">
+                                    <div class="flow-box magenta-flow">Cameras registered to user</div>
+                                    <span class="flow-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                                    <div class="flow-box cyan-flow">Frames stream via WebSocket</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CRM -->
+                        <h2 id="prd-crm"><span class="section-icon indigo-icon"><i
+                                    class="fa-solid fa-building"></i></span> CRM Module</h2>
+                        <div class="section-block glass">
+                            <p class="lead"><strong>URL:</strong> <code>https://crm.csense.airivu.in</code> — Shares
+                                MongoDB <code>csense_production_db</code> with main backend.</p>
+                            <div class="callout callout-danger">
+                                <i class="fa-solid fa-circle-xmark"></i>
+                                <div><strong>CRM Frontend Stopped:</strong> PM2 IDs 10 & 11 are stopped. CRM web UI is
+                                    currently inaccessible.</div>
+                            </div>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Router</th>
+                                            <th>Prefix</th>
+                                            <th>Functions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><code>auth.py</code></td>
+                                            <td>/auth</td>
+                                            <td>CRM admin login, JWT</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>customers.py</code></td>
+                                            <td>/customers</td>
+                                            <td>List, view, activate/suspend</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>alerts.py</code></td>
+                                            <td>/alerts</td>
+                                            <td>View all customer alerts</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>devices.py</code></td>
+                                            <td>/devices</td>
+                                            <td>Camera device management</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>subscriptions.py</code></td>
+                                            <td>/subscriptions</td>
+                                            <td>Trial → active → suspended</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>usecases.py</code></td>
+                                            <td>/usecases</td>
+                                            <td>Assign/revoke use cases</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>resellers.py</code></td>
+                                            <td>/resellers</td>
+                                            <td>Reseller management</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>dashboard.py</code></td>
+                                            <td>/dashboard</td>
+                                            <td>Metrics overview</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Edge Integration -->
+                        <h2 id="prd-edge"><span class="section-icon magenta-icon"><i
+                                    class="fa-solid fa-network-wired"></i></span> Edge Integration</h2>
+                        <div class="section-block glass">
+                            <p>Edge devices (DVR/NVR) sync cameras and stream data via dedicated API endpoints.</p>
+                            <ul class="doc-list">
+                                <li><code>edge_api.py</code> — Edge device REST API endpoints</li>
+                                <li><code>edge_proxy_handler.py</code> — Stream proxying logic</li>
+                                <li><code>edge_device_management.py</code> — Device registry & sync (950 lines)</li>
+                                <li>Camera source types: <span class="badge badge-violet">agent</span> <span
+                                        class="badge badge-cyan">edge_device</span> <span
+                                        class="badge badge-dim">direct</span></li>
+                            </ul>
+                        </div>
+
+                        <!-- Parking -->
+                        <h2 id="prd-parking"><span class="section-icon cyan-icon"><i
+                                    class="fa-solid fa-square-parking"></i></span> Parking Analytics</h2>
+                        <div class="section-block glass">
+                            <p>Dedicated parking module with zone drawing, occupancy tracking, and analytics reports.
+                            </p>
+                            <ul class="doc-list cyan">
+                                <li>Zone polygon drawing on camera feed canvas</li>
+                                <li>Real-time occupancy count per zone</li>
+                                <li>Entry/exit event logging with timestamps</li>
+                                <li>Violation detection (unauthorized parking)</li>
+                                <li>Recharts-based analytics dashboard with date range filtering</li>
+                            </ul>
+                            <div class="tag-group">
+                                <span class="tag">parking_zones</span>
+                                <span class="tag">parking_events</span>
+                                <span class="tag">parking_analytics</span>
+                                <span class="tag">ParkingManagement.jsx</span>
+                                <span class="tag">ParkingReports.jsx</span>
+                                <span class="tag">services/parking_*.py</span>
+                            </div>
+                        </div>
+
+                        <!-- API Architecture -->
+                        <h2 id="prd-api"><span class="section-icon violet-icon"><i class="fa-solid fa-plug"></i></span>
+                            API Architecture</h2>
+                        <div class="section-block glass">
+                            <h4>Current Router Map (inside main.py)</h4>
+                            <div class="code-block"><span class="lang-tag">python</span>
+                                <span class="cm"># All routes embedded in single 8,787-line file</span>
+                                <span class="kw">from</span> routers <span class="kw">import</span> (
+                                edge_router, <span class="cm"># /api/edge/...</span>
+                                usecase_router, <span class="cm"># /api/usecases/...</span>
+                                crm_router, <span class="cm"># /api/crm/...</span>
+                                notification_router, <span class="cm"># /api/notifications/...</span>
+                                alert_api_router, <span class="cm"># /api/alerts/...</span>
+                                parking_analytics, <span class="cm"># /api/parking/...</span>
+                                )
+                            </div>
+                            <h4>Middleware Stack</h4>
+                            <ul class="doc-list">
+                                <li><code>subscription_middleware</code> — Suspends blocked accounts on detection
+                                    endpoints</li>
+                                <li><code>CORSMiddleware</code> — Whitelist: csense.airivu.in + localhost</li>
+                                <li><code>PermissionMiddleware</code> — Camera view/modify per-user enforcement</li>
+                            </ul>
+                            <h4>Nginx Routing</h4>
+                            <div class="code-block"><span class="lang-tag">nginx</span>
+                                csense.airivu.in
+                                <span class="op">/api/*</span> <span class="str">→ localhost:8005</span> <span
+                                    class="cm"># Main backend</span>
+                                <span class="op">/snapshots/*</span> <span class="str">→ localhost:8005</span> <span
+                                    class="cm"># Static images</span>
+                                <span class="op">/detect/*</span> <span class="str">→ localhost:8007</span> <span
+                                    class="cm"># Detection service</span>
+                                <span class="op">/</span> <span class="str">→ React SPA</span>
+
+                                crm.csense.airivu.in
+                                <span class="op">/api/*</span> <span class="str">→ localhost:8001</span> <span
+                                    class="cm"># CRM backend</span>
+                                <span class="op">/</span> <span class="str">→ CRM React SPA</span>
+                            </div>
+                        </div>
+
+                        <!-- Security -->
+                        <h2 id="prd-security"><span class="section-icon magenta-icon"><i
+                                    class="fa-solid fa-lock"></i></span> Security Requirements</h2>
+                        <div class="section-block glass">
+                            <h4>Critical (Must Fix Before Release)</h4>
+                            <div class="callout callout-danger">
+                                <i class="fa-solid fa-skull-crossbones"></i>
+                                <div><strong>P0 — Plaintext Passwords:</strong> Implement bcrypt hashing. Run migration
+                                    script to hash all existing passwords. Remove direct comparison.</div>
+                            </div>
+                            <div class="callout callout-danger">
+                                <i class="fa-solid fa-skull-crossbones"></i>
+                                <div><strong>P0 — Public Database Ports:</strong> Bind Redis (6379) and PostgreSQL
+                                    (5432) to 127.0.0.1 in config files. Verify with
+                                    <code>ss -tlnp | grep -E '6379|5432'</code>.</div>
+                            </div>
+                            <h4>High Priority</h4>
+                            <ul class="doc-list magenta">
+                                <li>Implement rate limiting: 100 requests/minute per user, 10/minute for auth endpoints
+                                </li>
+                                <li>Add input validation on zone polygon data (prevent injection via coordinate arrays)
+                                </li>
+                                <li>Encrypt RTSP URLs at rest (currently encrypted field exists but verify
+                                    implementation)</li>
+                                <li>Add CSRF protection for state-changing endpoints</li>
+                                <li>Implement request ID tracing for audit trail</li>
+                            </ul>
+                            <h4>Medium Priority</h4>
+                            <ul class="doc-list">
+                                <li>Refresh token rotation to prevent token replay</li>
+                                <li>Content Security Policy headers for frontend</li>
+                                <li>Sub-user permission scoping (current: shares all parent cameras)</li>
+                                <li>API key authentication for edge devices (replace shared secrets)</li>
+                            </ul>
+                        </div>
+
+                        <!-- Performance -->
+                        <h2 id="prd-perf"><span class="section-icon cyan-icon"><i
+                                    class="fa-solid fa-gauge-high"></i></span> Performance Requirements</h2>
+                        <div class="section-block glass">
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Metric</th>
+                                            <th>Current</th>
+                                            <th>Target</th>
+                                            <th>Strategy</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Detection CPU</td>
+                                            <td><span class="badge badge-red">100%</span></td>
+                                            <td><span class="badge badge-green">&lt;60%</span></td>
+                                            <td>Frame throttling, adaptive inference</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Detection Memory</td>
+                                            <td><span class="badge badge-red">1.4 GB</span></td>
+                                            <td><span class="badge badge-yellow">&lt;800 MB</span></td>
+                                            <td>Lazy model loading, ONNX quantization</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Backend Memory</td>
+                                            <td><span class="badge badge-yellow">933 MB</span></td>
+                                            <td><span class="badge badge-green">&lt;400 MB</span></td>
+                                            <td>Router decomposition, connection pooling</td>
+                                        </tr>
+                                        <tr>
+                                            <td>E2E Latency</td>
+                                            <td><span class="badge badge-yellow">~2s</span></td>
+                                            <td><span class="badge badge-green">&lt;500ms</span></td>
+                                            <td>Async pipeline, message queue</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Alert Polling</td>
+                                            <td><span class="badge badge-dim">5s interval</span></td>
+                                            <td><span class="badge badge-cyan">WebSocket only</span></td>
+                                            <td>Remove polling, pure WS push</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <h4>Frame Throttling Strategy</h4>
+                            <ul class="doc-list cyan">
+                                <li><strong>Static throttle:</strong> Max 5 FPS per camera (configurable per use case)
+                                </li>
+                                <li><strong>Adaptive throttle:</strong> Reduce to 1 FPS when no motion detected (frame
+                                    diff &gt; threshold)</li>
+                                <li><strong>Priority queue:</strong> Alerting use cases get priority over analytics</li>
+                                <li><strong>Batch inference:</strong> Group frames from multiple cameras into single
+                                    batch</li>
+                            </ul>
+                        </div>
+
+                        <!-- Infrastructure -->
+                        <h2 id="prd-infra"><span class="section-icon indigo-icon"><i
+                                    class="fa-solid fa-server"></i></span> Infrastructure</h2>
+                        <div class="section-block glass">
+                            <h4>Port Map</h4>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Port</th>
+                                            <th>Service</th>
+                                            <th>Exposure</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>80/443</td>
+                                            <td>Nginx reverse proxy</td>
+                                            <td>Public</td>
+                                            <td><span class="badge badge-green">OK</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>8005</td>
+                                            <td>CSense Backend</td>
+                                            <td>Via Nginx</td>
+                                            <td><span class="badge badge-green">OK</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>8007</td>
+                                            <td>Detection Service</td>
+                                            <td>Via Nginx</td>
+                                            <td><span class="badge badge-red">CPU 100%</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>8001</td>
+                                            <td>CRM Backend</td>
+                                            <td>Via Nginx</td>
+                                            <td><span class="badge badge-green">OK</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>3000-3003</td>
+                                            <td>Frontend dev servers</td>
+                                            <td>Local</td>
+                                            <td><span class="badge badge-dim">Stopped</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>8054</td>
+                                            <td>RTSP Manager</td>
+                                            <td>Internal</td>
+                                            <td><span class="badge badge-green">OK</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>27017</td>
+                                            <td>MongoDB</td>
+                                            <td>localhost</td>
+                                            <td><span class="badge badge-green">OK</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>11434</td>
+                                            <td>Ollama LLM</td>
+                                            <td>localhost</td>
+                                            <td><span class="badge badge-green">OK</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>6379</td>
+                                            <td>Redis</td>
+                                            <td><strong>Public</strong></td>
+                                            <td><span class="badge badge-red">EXPOSED</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>5432</td>
+                                            <td>PostgreSQL</td>
+                                            <td><strong>Public</strong></td>
+                                            <td><span class="badge badge-red">EXPOSED</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <h4>PM2 Process Map</h4>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Name</th>
+                                            <th>Port</th>
+                                            <th>Memory</th>
+                                            <th>CPU</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>2</td>
+                                            <td>csense-backend</td>
+                                            <td>8005</td>
+                                            <td>933 MB</td>
+                                            <td>Normal</td>
+                                            <td><span class="badge badge-green">Online</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>9</td>
+                                            <td>csense-detection-secure</td>
+                                            <td>8007</td>
+                                            <td>1.4 GB</td>
+                                            <td>100%</td>
+                                            <td><span class="badge badge-red">Stressed</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>8</td>
+                                            <td>crm-backend</td>
+                                            <td>8001</td>
+                                            <td>17.5 MB</td>
+                                            <td>Normal</td>
+                                            <td><span class="badge badge-green">Online</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>10/11</td>
+                                            <td>crm-frontend</td>
+                                            <td>3000-3003</td>
+                                            <td>—</td>
+                                            <td>—</td>
+                                            <td><span class="badge badge-dim">Stopped</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Migration Path -->
+                        <h2 id="prd-migration"><span class="section-icon violet-icon"><i
+                                    class="fa-solid fa-route"></i></span> Migration Path</h2>
+                        <div class="section-block glass">
+                            <ol class="doc-list-num">
+                                <li><strong>Security Patch Sprint (Week 1-2):</strong> bcrypt migration, port binding
+                                    lockdown, rate limiting. Zero feature changes.</li>
+                                <li><strong>Backend Decomposition (Week 3-6):</strong> Extract routers from main.py into
+                                    domain modules. Introduce DI container. Maintain backward compatibility.</li>
+                                <li><strong>Detection Service Rewrite (Week 4-8):</strong> Frame throttling, lazy model
+                                    loading, adaptive inference, message queue (Redis Streams).</li>
+                                <li><strong>Alert Schema Unification (Week 6-7):</strong> Remove embedded alert arrays
+                                    from user docs. Migration script for existing data.</li>
+                                <li><strong>CRM Restoration (Week 7-8):</strong> Rebuild and deploy CRM frontend. Update
+                                    API contracts.</li>
+                                <li><strong>Enterprise UI Launch (Week 8-12):</strong> Login experience, dashboard
+                                    redesign, glass-morphism design system.</li>
+                                <li><strong>Intelligence Layer (Week 10-14):</strong> Alert correlation, fatigue
+                                    scoring, predictive indicators, LLM insights.</li>
+                            </ol>
+                        </div>
+
+                        <!-- Testing -->
+                        <h2 id="prd-testing"><span class="section-icon cyan-icon"><i
+                                    class="fa-solid fa-vial"></i></span> Testing Strategy</h2>
+                        <div class="section-block glass">
+                            <div class="grid-2">
+                                <div class="glass compact" style="padding:16px;border-radius:var(--radius-sm);">
+                                    <strong style="color:var(--violet-glow);font-size:13px;">Unit Tests</strong>
+                                    <p style="font-size:12px;margin-top:6px;">pytest for all backend modules. Target:
+                                        80% coverage on new code. Focus: auth hashing, permission middleware, alert
+                                        schema.</p>
+                                </div>
+                                <div class="glass compact" style="padding:16px;border-radius:var(--radius-sm);">
+                                    <strong style="color:var(--cyan);font-size:13px;">Integration Tests</strong>
+                                    <p style="font-size:12px;margin-top:6px;">FastAPI TestClient for API routes. Test
+                                        full detection → alert → notification flow with mock models.</p>
+                                </div>
+                                <div class="glass compact" style="padding:16px;border-radius:var(--radius-sm);">
+                                    <strong style="color:var(--magenta);font-size:13px;">Load Tests</strong>
+                                    <p style="font-size:12px;margin-top:6px;">Locust for concurrent camera streams.
+                                        Simulate 50 cameras × 5 FPS. Monitor CPU, memory, latency under load.</p>
+                                </div>
+                                <div class="glass compact" style="padding:16px;border-radius:var(--radius-sm);">
+                                    <strong style="color:var(--indigo);font-size:13px;">Security Tests</strong>
+                                    <p style="font-size:12px;margin-top:6px;">OWASP ZAP scan. Verify: no plaintext
+                                        passwords, no public DB ports, rate limiting enforced, no SQL/NoSQL injection.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Milestones -->
+                        <h2 id="prd-milestones"><span class="section-icon indigo-icon"><i
+                                    class="fa-solid fa-calendar-check"></i></span> Milestones</h2>
+                        <div class="section-block glass">
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Milestone</th>
+                                            <th>Week</th>
+                                            <th>Deliverable</th>
+                                            <th>Success Criteria</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><span class="badge badge-magenta">M1: Security Patch</span></td>
+                                            <td>W1-2</td>
+                                            <td>bcrypt, port lockdown, rate limiting</td>
+                                            <td>OWASP ZAP: 0 high findings</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge badge-violet">M2: Backend Modular</span></td>
+                                            <td>W3-6</td>
+                                            <td>12+ domain routers, DI container</td>
+                                            <td>main.py &lt; 500 lines</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge badge-cyan">M3: Detection Optimized</span></td>
+                                            <td>W4-8</td>
+                                            <td>Frame throttle, lazy loading, queue</td>
+                                            <td>CPU &lt; 60%, memory &lt; 800MB</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge badge-indigo">M4: Schema Unified</span></td>
+                                            <td>W6-7</td>
+                                            <td>Single alert collection, migration</td>
+                                            <td>Zero data loss, consistent queries</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge badge-green">M5: CRM Restored</span></td>
+                                            <td>W7-8</td>
+                                            <td>CRM frontend deployed</td>
+                                            <td>All 8 routers functional</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge badge-violet">M6: Enterprise UI</span></td>
+                                            <td>W8-12</td>
+                                            <td>Login + dashboard redesign</td>
+                                            <td>Design system documented</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge badge-cyan">M7: Intelligence Layer</span></td>
+                                            <td>W10-14</td>
+                                            <td>Correlation, fatigue, prediction</td>
+                                            <td>Alert noise reduced 40%</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Risks -->
+                        <h2 id="prd-risks"><span class="section-icon magenta-icon"><i
+                                    class="fa-solid fa-shield-virus"></i></span> Risk Register</h2>
+                        <div class="section-block glass">
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Risk</th>
+                                            <th>Impact</th>
+                                            <th>Likelihood</th>
+                                            <th>Mitigation</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Password migration breaks existing sessions</td>
+                                            <td><span class="badge badge-red">High</span></td>
+                                            <td><span class="badge badge-yellow">Medium</span></td>
+                                            <td>Run during low-traffic window, force re-login</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Router decomposition introduces regressions</td>
+                                            <td><span class="badge badge-yellow">Medium</span></td>
+                                            <td><span class="badge badge-yellow">Medium</span></td>
+                                            <td>Incremental extraction, full integration test suite</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Frame throttling misses critical events</td>
+                                            <td><span class="badge badge-red">High</span></td>
+                                            <td><span class="badge badge-yellow">Medium</span></td>
+                                            <td>Alerting use cases exempt from max throttle</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Alert schema migration causes data loss</td>
+                                            <td><span class="badge badge-red">High</span></td>
+                                            <td><span class="badge badge-dim">Low</span></td>
+                                            <td>Backup before migration, dry-run validation</td>
+                                        </tr>
+                                        <tr>
+                                            <td>No GPU available for optimization</td>
+                                            <td><span class="badge badge-yellow">Medium</span></td>
+                                            <td><span class="badge badge-red">High</span></td>
+                                            <td>ONNX quantization, CPU-optimized inference as baseline</td>
+                                        </tr>
+                                        <tr>
+                                            <td>CRM frontend rebuild scope creep</td>
+                                            <td><span class="badge badge-dim">Low</span></td>
+                                            <td><span class="badge badge-yellow">Medium</span></td>
+                                            <td>Strict scope definition, MVP-first approach</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Success Metrics -->
+                        <h2 id="prd-metrics"><span class="section-icon cyan-icon"><i
+                                    class="fa-solid fa-chart-line"></i></span> Success Metrics</h2>
+                        <div class="section-block glass">
+                            <div class="grid-2">
+                                <div class="glass compact" style="padding:18px;border-radius:var(--radius-sm);">
+                                    <div
+                                        style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">
+                                        Security Score</div>
+                                    <div
+                                        style="font-size:26px;font-weight:700;color:var(--success);font-family:'JetBrains Mono',monospace;">
+                                        0 → 95</div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill cyan" style="width:95%"></div>
+                                    </div>
+                                    <p style="font-size:11px;color:var(--text-tertiary);">OWASP baseline scan score</p>
+                                </div>
+                                <div class="glass compact" style="padding:18px;border-radius:var(--radius-sm);">
+                                    <div
+                                        style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">
+                                        Detection Efficiency</div>
+                                    <div
+                                        style="font-size:26px;font-weight:700;color:var(--cyan);font-family:'JetBrains Mono',monospace;">
+                                        100% → 55%</div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill violet" style="width:55%"></div>
+                                    </div>
+                                    <p style="font-size:11px;color:var(--text-tertiary);">CPU utilization target</p>
+                                </div>
+                                <div class="glass compact" style="padding:18px;border-radius:var(--radius-sm);">
+                                    <div
+                                        style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">
+                                        Alert Noise Reduction</div>
+                                    <div
+                                        style="font-size:26px;font-weight:700;color:var(--violet-glow);font-family:'JetBrains Mono',monospace;">
+                                        -40%</div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill magenta" style="width:60%"></div>
+                                    </div>
+                                    <p style="font-size:11px;color:var(--text-tertiary);">Via fatigue scoring &
+                                        correlation</p>
+                                </div>
+                                <div class="glass compact" style="padding:18px;border-radius:var(--radius-sm);">
+                                    <div
+                                        style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">
+                                        Code Maintainability</div>
+                                    <div
+                                        style="font-size:26px;font-weight:700;color:var(--indigo);font-family:'JetBrains Mono',monospace;">
+                                        8.8K → &lt;500</div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill indigo" style="width:6%"></div>
+                                    </div>
+                                    <p style="font-size:11px;color:var(--text-tertiary);">main.py line count target</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Appendix -->
+                        <h2 id="prd-appendix"><span class="section-icon violet-icon"><i
+                                    class="fa-solid fa-paperclip"></i></span> Appendix</h2>
+                        <div class="section-block glass">
+                            <h4>Technology Stack Summary</h4>
+                            <div class="tag-group">
+                                <span class="tag" data-tip="Python web framework">FastAPI</span>
+                                <span class="tag" data-tip="Object detection models">Ultralytics YOLOv8</span>
+                                <span class="tag" data-tip="ONNX inference runtime">ONNX Runtime</span>
+                                <span class="tag" data-tip="Computer vision library">OpenCV</span>
+                                <span class="tag" data-tip="Deep learning framework">PyTorch</span>
+                                <span class="tag" data-tip="License plate recognition">fast_alpr</span>
+                                <span class="tag" data-tip="NoSQL database">MongoDB</span>
+                                <span class="tag" data-tip="Async MongoDB driver">Motor</span>
+                                <span class="tag" data-tip="In-memory data store">Redis</span>
+                                <span class="tag" data-tip="Relational database">PostgreSQL</span>
+                                <span class="tag" data-tip="JWT library">python-jose</span>
+                                <span class="tag" data-tip="Push notifications">Firebase Admin SDK</span>
+                                <span class="tag" data-tip="Web push protocol">VAPID</span>
+                                <span class="tag" data-tip="Frontend framework">React 18</span>
+                                <span class="tag" data-tip="Type safety">TypeScript</span>
+                                <span class="tag" data-tip="Build tool">Vite</span>
+                                <span class="tag" data-tip="UI component library">MUI</span>
+                                <span class="tag" data-tip="Headless UI primitives">RadixUI</span>
+                                <span class="tag" data-tip="Utility CSS">TailwindCSS</span>
+                                <span class="tag" data-tip="Charting library">Recharts</span>
+                                <span class="tag" data-tip="Process manager">PM2</span>
+                                <span class="tag" data-tip="Reverse proxy">Nginx</span>
+                                <span class="tag" data-tip="Desktop framework">Electron</span>
+                                <span class="tag" data-tip="TLS certificates">Let's Encrypt</span>
+                            </div>
+                            <h4>File Size Hotspots</h4>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>File</th>
+                                            <th>Size</th>
+                                            <th>Lines</th>
+                                            <th>Complexity</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><code>backend/main.py</code></td>
+                                            <td>375 KB</td>
+                                            <td>8,787</td>
+                                            <td><span class="badge badge-red">Critical</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>frontend/WelcomeScreen.tsx</code></td>
+                                            <td>99 KB</td>
+                                            <td>~2,200</td>
+                                            <td><span class="badge badge-yellow">High</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>frontend/Dashboard.tsx</code></td>
+                                            <td>82 KB</td>
+                                            <td>~1,800</td>
+                                            <td><span class="badge badge-yellow">High</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>frontend/CamerasSimplified.tsx</code></td>
+                                            <td>70 KB</td>
+                                            <td>~1,500</td>
+                                            <td><span class="badge badge-yellow">High</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>backend/detection_models_fixed.py</code></td>
+                                            <td>117 KB</td>
+                                            <td>2,515</td>
+                                            <td><span class="badge badge-yellow">High</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>backend/mongodb_database.py</code></td>
+                                            <td>56 KB</td>
+                                            <td>1,332</td>
+                                            <td><span class="badge badge-yellow">High</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================== DESIGN DOC ===================== -->
+            <section class="doc-section" id="sec-design" role="tabpanel" aria-labelledby="tab-design">
+                <div class="two-col">
+                    <aside class="toc-mini glass" aria-label="Table of contents">
+                        <div class="toc-mini-title">Contents</div>
+                        <a href="#dd-philosophy" class="active">Design Philosophy</a>
+                        <a href="#dd-background">Background System</a>
+                        <a href="#dd-colors">Color System</a>
+                        <a href="#dd-glass">Glass Components</a>
+                        <a href="#dd-login">Login Experience</a>
+                        <a href="#dd-ring">Ring Light System</a>
+                        <a href="#dd-sidebar">Sidebar Navigation</a>
+                        <a href="#dd-dashboard">Dashboard Layout</a>
+                        <a href="#dd-kpi">KPI Cards</a>
+                        <a href="#dd-analytics">Analytics Panels</a>
+                        <a href="#dd-intelligence">Intelligence Ring</a>
+                        <a href="#dd-tables">Data Tables</a>
+                        <a href="#dd-micro">Micro-Interactions</a>
+                        <a href="#dd-motion">Motion Language</a>
+                        <a href="#dd-typography">Typography</a>
+                        <a href="#dd-spacing">Spacing System</a>
+                        <a href="#dd-states">Component States</a>
+                        <a href="#dd-accessibility">Accessibility</a>
+                    </aside>
+                    <div class="doc-content">
+
+                        <div class="doc-hero">
+                            <div class="doc-hero-tag"><i class="fa-solid fa-palette"></i> Design Document</div>
+                            <h1>C.S.E.N.S.E Design System</h1>
+                            <p>The visual language of an intelligence platform. Every pixel intentional, every animation
+                                meaningful, every color semantically loaded.</p>
+                        </div>
+
+                        <!-- Philosophy -->
+                        <h2 id="dd-philosophy"><span class="section-icon violet-icon"><i
+                                    class="fa-solid fa-wand-magic-sparkles"></i></span> Design Philosophy</h2>
+                        <div class="section-block glass">
+                            <blockquote
+                                style="border-left:3px solid var(--violet-core);padding-left:20px;margin:16px 0;font-style:italic;color:var(--text-primary);font-size:16px;line-height:1.7;">
+                                "The user isn't logging in. They are entering an intelligence system that is already
+                                alive."
+                            </blockquote>
+                            <h4>Core Mood</h4>
+                            <div class="tag-group">
+                                <span class="tag">Intelligent</span>
+                                <span class="tag">Futuristic</span>
+                                <span class="tag">Calm Power</span>
+                                <span class="tag">Controlled Energy</span>
+                            </div>
+                            <h4>Style Hybrid</h4>
+                            <div class="grid-2">
+                                <div class="glass compact" style="padding:16px;border-radius:var(--radius-sm);">
+                                    <strong style="color:var(--violet-glow);font-size:13px;">Glassmorphism</strong>
+                                    <p style="font-size:12px;margin-top:6px;">Frosted panels, depth through blur,
+                                        transparent layers that reveal the system beneath. Creates "looking into the
+                                        machine" feeling.</p>
+                                </div>
+                                <div class="glass compact" style="padding:16px;border-radius:var(--radius-sm);">
+                                    <strong style="color:var(--cyan);font-size:13px;">Soft Neumorphism</strong>
+                                    <p style="font-size:12px;margin-top:6px;">Subtle inner shadows, depth illusion
+                                        without hard edges. Elements feel tangible but not heavy — like touching a
+                                        membrane.</p>
+                                </div>
+                            </div>
+                            <div class="callout callout-note">
+                                <i class="fa-solid fa-lightbulb"></i>
+                                <div><strong>Perception Goal:</strong> "This system thinks before you do." Every visual
+                                    cue should reinforce that intelligence is active, not dormant.</div>
+                            </div>
+                        </div>
+
+                        <!-- Background -->
+                        <h2 id="dd-background"><span class="section-icon cyan-icon"><i
+                                    class="fa-solid fa-circle-half-stroke"></i></span> Background System</h2>
+                        <div class="section-block glass">
+                            <h4>Base Layer</h4>
+                            <div class="grid-2">
+                                <div>
+                                    <p>Deep black with subtle tint — never pure #000000:</p>
+                                    <div class="swatch-row">
+                                        <div class="swatch">
+                                            <div class="swatch-color" style="background:#0B0B0F;"></div>
+                                            <div class="swatch-label">#0B0B0F</div>
+                                        </div>
+                                        <div class="swatch">
+                                            <div class="swatch-color" style="background:#12121A;"></div>
+                                            <div class="swatch-label">#12121A</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p>Glass panel specification:</p>
+                                    <div class="code-block" style="margin:0;font-size:11px;"><span class="cm">/* Glass
+                                            Panel */</span>
+                                        <span class="kw">background</span>: <span class="fn">rgba</span>(<span
+                                            class="num">255</span>,<span class="num">255</span>,<span
+                                            class="num">255</span>,<span class="num">0.05</span>);
+                                        <span class="kw">backdrop-filter</span>: <span class="fn">blur</span>(<span
+                                            class="num">20px</span>);
+                                        <span class="kw">border</span>: <span class="num">1px</span> <span
+                                            class="kw">solid</span> <span class="fn">rgba</span>(<span
+                                            class="num">255</span>,<span class="num">255</span>,<span
+                                            class="num">255</span>,<span class="num">0.08</span>);
+                                    </div>
+                                </div>
+                            </div>
+                            <h4>Depth Enhancers</h4>
+                            <p>Radial ambient glow — <strong>VERY subtle</strong>. This is the difference between
+                                enterprise AI and gaming UI.</p>
+                            <div class="swatch-row">
+                                <div class="swatch">
+                                    <div class="swatch-color"
+                                        style="background:radial-gradient(circle, #924DBF20, transparent);"></div>
+                                    <div class="swatch-label">Violet 12%</div>
+                                </div>
+                                <div class="swatch">
+                                    <div class="swatch-color"
+                                        style="background:radial-gradient(circle, #FFFFFF08, transparent);"></div>
+                                    <div class="swatch-label">White 3%</div>
+                                </div>
+                                <div class="swatch">
+                                    <div class="swatch-color"
+                                        style="background:radial-gradient(circle, #22D3EE10, transparent);"></div>
+                                    <div class="swatch-label">Cyan 6%</div>
+                                </div>
+                            </div>
+                            <div class="callout callout-warning">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                <div><strong>Blind spot:</strong> If you overdo glow, it becomes gaming UI — not
+                                    enterprise AI. Restraint is the differentiator.</div>
+                            </div>
+                        </div>
+
+                        <!-- Colors -->
+                        <h2 id="dd-colors"><span class="section-icon violet-icon"><i
+                                    class="fa-solid fa-droplet"></i></span> Color System</h2>
+                        <div class="section-block glass">
+                            <p class="lead">Use <strong>color meaning</strong>, not just aesthetics. Every color carries
+                                semantic weight.</p>
+                            <h4>Primary Accent — Violet (Intelligence)</h4>
+                            <div class="swatch-row">
+                                <div class="swatch">
+                                    <div class="swatch-color" style="background:#6E2FA3;"></div>
+                                    <div class="swatch-label">Deep #6E2FA3</div>
+                                </div>
+                                <div class="swatch">
+                                    <div class="swatch-color" style="background:#924DBF;"></div>
+                                    <div class="swatch-label">Core #924DBF</div>
+                                </div>
+                                <div class="swatch">
+                                    <div class="swatch-color" style="background:#A970FF;"></div>
+                                    <div class="swatch-label">Glow #A970FF</div>
+                                </div>
+                            </div>
+                            <h4>Secondary Accents</h4>
+                            <div class="swatch-row">
+                                <div class="swatch">
+                                    <div class="swatch-color" style="background:#5B5FFF;"></div>
+                                    <div class="swatch-label">Indigo #5B5FFF<br><small
+                                            style="color:var(--text-tertiary);">Active states</small></div>
+                                </div>
+                                <div class="swatch">
+                                    <div class="swatch-color" style="background:#22D3EE;"></div>
+                                    <div class="swatch-label">Cyan #22D3EE<br><small
+                                            style="color:var(--text-tertiary);">AI / live signals</small></div>
+                                </div>
+                                <div class="swatch">
+                                    <div class="swatch-color" style="background:#FF4D8D;"></div>
+                                    <div class="swatch-label">Magenta #FF4D8D<br><small
+                                            style="color:var(--text-tertiary);">Alerts / anomaly</small></div>
+                                </div>
+                            </div>
+                            <h4>Neutral System</h4>
+                            <div class="swatch-row">
+                                <div class="swatch">
+                                    <div class="swatch-color" style="background:#EAEAF0;"></div>
+                                    <div class="swatch-label">Text #EAEAF0</div>
+                                </div>
+                                <div class="swatch">
+                                    <div class="swatch-color" style="background:#9A9AA6;"></div>
+                                    <div class="swatch-label">Sub #9A9AA6</div>
+                                </div>
+                                <div class="swatch">
+                                    <div class="swatch-color" style="background:#1F1F2A;"></div>
+                                    <div class="swatch-label">Border #1F1F2A</div>
+                                </div>
+                            </div>
+                            <h4>Semantic Color Map</h4>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Meaning</th>
+                                            <th>Color</th>
+                                            <th>Usage</th>
+                                            <th>Never Use For</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Intelligence</td>
+                                            <td><span class="badge badge-violet">Violet</span></td>
+                                            <td>Primary actions, navigation, brand</td>
+                                            <td>Error states, warnings</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Real-time / Live</td>
+                                            <td><span class="badge badge-cyan">Cyan</span></td>
+                                            <td>Active signals, success, live feeds</td>
+                                            <td>Primary buttons, alerts</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Anomaly / Alert</td>
+                                            <td><span class="badge badge-magenta">Magenta</span></td>
+                                            <td>Security alerts, errors, critical</td>
+                                            <td>Neutral info, success states</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Active State</td>
+                                            <td><span class="badge badge-indigo">Indigo</span></td>
+                                            <td>Hover, focus, selected items</td>
+                                            <td>Static elements, backgrounds</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="callout callout-danger">
+                                <i class="fa-solid fa-ban"></i>
+                                <div><strong>Mistake to avoid:</strong> Don't mix all colors everywhere — it kills
+                                    hierarchy. One dominant color per section. Use secondary only for semantic
+                                    punctuation.</div>
+                            </div>
+                        </div>
+
+                        <!-- Glass Components -->
+                        <h2 id="dd-glass"><span class="section-icon cyan-icon"><i class="fa-solid fa-cube"></i></span>
+                            Glass UI Components</h2>
+                        <div class="section-block glass">
+                            <h4>Card Specification</h4>
+                            <div class="code-block"><span class="lang-tag">css</span>
+                                <span class="cm">/* Standard glass card */</span>
+                                .<span class="fn">glass-card</span> {
+                                <span class="kw">background</span>: <span class="fn">rgba</span>(<span
+                                    class="num">255</span>, <span class="num">255</span>, <span class="num">255</span>,
+                                <span class="num">0.05</span>);
+                                <span class="kw">backdrop-filter</span>: <span class="fn">blur</span>(<span
+                                    class="num">20px</span>);
+                                <span class="kw">border</span>: <span class="num">1px</span> <span
+                                    class="kw">solid</span> <span class="fn">rgba</span>(<span class="num">255</span>,
+                                <span class="num">255</span>, <span class="num">255</span>, <span
+                                    class="num">0.08</span>);
+                                <span class="kw">border-radius</span>: <span class="num">16px</span>;
+                                <span class="kw">box-shadow</span>: <span class="fn">inset</span> <span class="num">0
+                                    1px 0</span> <span class="fn">rgba</span>(<span class="num">255</span>,<span
+                                    class="num">255</span>,<span class="num">255</span>,<span class="num">0.05</span>);
+                                }
+                            </div>
+                            <h4>Interaction Behavior</h4>
+                            <div class="grid-3">
+                                <div class="glass compact"
+                                    style="padding:16px;border-radius:var(--radius-sm);text-align:center;">
+                                    <div style="font-size:24px;margin-bottom:8px;color:var(--violet-glow);"><i
+                                            class="fa-solid fa-arrow-pointer"></i></div>
+                                    <strong style="font-size:12px;">Hover</strong>
+                                    <p style="font-size:11px;color:var(--text-tertiary);margin-top:4px;">Subtle light
+                                        bloom.<br>Background: 0.05 → 0.07.<br>Border: 0.08 → 0.14.</p>
+                                </div>
+                                <div class="glass compact"
+                                    style="padding:16px;border-radius:var(--radius-sm);text-align:center;">
+                                    <div style="font-size:24px;margin-bottom:8px;color:var(--cyan);"><i
+                                            class="fa-solid fa-hand-pointer"></i></div>
+                                    <strong style="font-size:12px;">Click</strong>
+                                    <p style="font-size:11px;color:var(--text-tertiary);margin-top:4px;">Compress + glow
+                                        shift.<br>scale(0.98) transient.<br>Border glow intensifies.</p>
+                                </div>
+                                <div class="glass compact"
+                                    style="padding:16px;border-radius:var(--radius-sm);text-align:center;">
+                                    <div style="font-size:24px;margin-bottom:8px;color:var(--magenta);"><i
+                                            class="fa-solid fa-bolt"></i></div>
+                                    <strong style="font-size:12px;">Active</strong>
+                                    <p style="font-size:11px;color:var(--text-tertiary);margin-top:4px;">Color
+                                        intensifies.<br>Not brighter — richer.<br>Deeper saturation.</p>
+                                </div>
+                            </div>
+                            <div class="callout callout-note">
+                                <i class="fa-solid fa-circle-info"></i>
+                                <div>Don't use hard shadows. This isn't Material UI. Depth comes from blur layers and
+                                    border opacity — not drop shadows.</div>
+                            </div>
+                        </div>
+
+                        <!-- Login Experience -->
+                        <h2 id="dd-login"><span class="section-icon magenta-icon"><i
+                                    class="fa-solid fa-right-to-bracket"></i></span> Login Experience</h2>
+                        <div class="section-block glass">
+                            <p class="lead">The login is not a form. It's an <strong>entry ceremony</strong> into an
+                                intelligence system.</p>
+                            <h4>Layer Architecture</h4>
+                            <div class="arch-layer violet-layer">
+                                <div class="arch-layer-title"><i class="fa-solid fa-layer-group"></i> Layer 1:
+                                    Background (Full Screen)</div>
+                                <ul class="doc-list" style="margin:0;">
+                                    <li>Glassy black gradient: <code>#0B0B0F → #12121A</code></li>
+                                    <li>Subtle animated noise (very low opacity, 0.025)</li>
+                                    <li>Soft violet ambient glow (center-weighted)</li>
+                                </ul>
+                            </div>
+                            <div class="arch-layer cyan-layer">
+                                <div class="arch-layer-title"><i class="fa-solid fa-film"></i> Layer 2: Intelligence
+                                    Video (Center)</div>
+                                <ul class="doc-list cyan" style="margin:0;">
+                                    <li>AI core forming — particles → structure assembly</li>
+                                    <li>Circular intelligence ring building</li>
+                                    <li>Data pulses moving through rings</li>
+                                    <li><strong>Slow + hypnotic.</strong> No fast cuts. No flashy transitions.</li>
+                                </ul>
+                            </div>
+                            <div class="arch-layer indigo-layer">
+                                <div class="arch-layer-title"><i class="fa-solid fa-circle-notch"></i> Layer 3: Ring
+                                    Light System</div>
+                                <p style="margin:0;font-size:13px;">See dedicated Ring Light section below.</p>
+                            </div>
+                            <div class="arch-layer magenta-layer">
+                                <div class="arch-layer-title"><i class="fa-solid fa-credit-card"></i> Layer 4: Glass
+                                    Login Card (Foreground)</div>
+                                <div class="code-block" style="margin:8px 0 0;font-size:11px;"><span class="cm">/* Login
+                                        card glass */</span>
+                                    <span class="kw">background</span>: <span class="fn">rgba</span>(<span
+                                        class="num">255</span>,<span class="num">255</span>,<span
+                                        class="num">255</span>,<span class="num">0.05</span>);
+                                    <span class="kw">backdrop-filter</span>: <span class="fn">blur</span>(<span
+                                        class="num">20px</span>);
+                                    <span class="kw">border</span>: <span class="num">1px</span> <span
+                                        class="kw">solid</span> <span class="fn">rgba</span>(<span
+                                        class="num">255</span>,<span class="num">255</span>,<span
+                                        class="num">255</span>,<span class="num">0.08</span>);
+                                    <span class="kw">border-radius</span>: <span class="num">24px</span>;
+
+                                    <span class="cm">/* Layout: Logo → Email → Password → Button */</span>
+                                </div>
+                            </div>
+                            <h4>Input Fields</h4>
+                            <ul class="doc-list">
+                                <li>Background: fully transparent</li>
+                                <li>Bottom border only — on focus: violet → cyan gradient glow</li>
+                                <li>Label floats above on focus (no fixed labels)</li>
+                                <li>Typing triggers faint data ripple in background layer</li>
+                            </ul>
+                            <h4>Login Button</h4>
+                            <ul class="doc-list cyan">
+                                <li>Glass + glow edge (violet border shimmer)</li>
+                                <li>Hover: slight lift (translateY(-2px)) + glow spread</li>
+                                <li>Click: compress (scale 0.97) + pulse ripple</li>
+                                <li>Loading state: button text fades, ring system accelerates slightly</li>
+                                <li>Success: ring contracts → expands → glow shifts white + violet → dashboard
+                                    transition</li>
+                            </ul>
+                        </div>
+
+                        <!-- Ring Light System -->
+                        <h2 id="dd-ring"><span class="section-icon violet-icon"><i class="fa-solid fa-ring"></i></span>
+                            Ring Light System</h2>
+                        <div class="section-block glass">
+                            <p class="lead">This is the <strong>main identity piece</strong> of C.S.E.N.S.E. It
+                                communicates "the system is thinking."</p>
+                            <h4>Structure</h4>
+                            <div class="grid-4">
+                                <div class="glass compact"
+                                    style="padding:14px;border-radius:var(--radius-sm);text-align:center;">
+                                    <div
+                                        style="width:40px;height:40px;border-radius:50%;border:1px dashed rgba(146,77,191,0.4);margin:0 auto 8px;">
+                                    </div>
+                                    <strong style="font-size:11px;color:var(--violet-glow);">Outer Ring</strong>
+                                    <p style="font-size:10px;color:var(--text-tertiary);margin-top:4px;">Thin segmented
+                                        strokes. Rotates clockwise.</p>
+                                </div>
+                                <div class="glass compact"
+                                    style="padding:14px;border-radius:var(--radius-sm);text-align:center;">
+                                    <div
+                                        style="width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(169,112,255,0.5);margin:0 auto 8px;">
+                                    </div>
+                                    <strong style="font-size:11px;color:var(--violet-glow);">Inner Ring</strong>
+                                    <p style="font-size:10px;color:var(--text-tertiary);margin-top:4px;">Smooth
+                                        continuous arc. Counter-rotates.</p>
+                                </div>
+                                <div class="glass compact"
+                                    style="padding:14px;border-radius:var(--radius-sm);text-align:center;">
+                                    <div
+                                        style="width:20px;height:20px;border-radius:50%;border:1px solid rgba(34,211,238,0.4);margin:0 auto 8px;">
+                                    </div>
+                                    <strong style="font-size:11px;color:var(--cyan);">Core Ring</strong>
+                                    <p style="font-size:10px;color:var(--text-tertiary);margin-top:4px;">Cyan glow.
+                                        Breathing animation.</p>
+                                </div>
+                                <div class="glass compact"
+                                    style="padding:14px;border-radius:var(--radius-sm);text-align:center;">
+                                    <div
+                                        style="width:16px;height:16px;border-radius:50%;background:radial-gradient(circle, rgba(34,211,238,0.3), transparent);margin:0 auto 8px;">
+                                    </div>
+                                    <strong style="font-size:11px;color:var(--cyan);">AI Core</strong>
+                                    <p style="font-size:10px;color:var(--text-tertiary);margin-top:4px;">Radial glow.
+                                        Pulse breathing.</p>
+                                </div>
+                            </div>
+                            <h4>Animation States</h4>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>State</th>
+                                            <th>Outer Ring</th>
+                                            <th>Inner Ring</th>
+                                            <th>Core</th>
+                                            <th>Trigger</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><span class="badge badge-violet">Idle</span></td>
+                                            <td>Slow clockwise (30s)</td>
+                                            <td>Counter-rotate (15s)</td>
+                                            <td>Breathing pulse (4s)</td>
+                                            <td>Default loop</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge badge-cyan">Interaction</span></td>
+                                            <td>Glow intensifies</td>
+                                            <td>Cyan pulses inward</td>
+                                            <td>Slight zoom</td>
+                                            <td>Input focus</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge badge-green">Success</span></td>
+                                            <td>Contract → expand</td>
+                                            <td>White + violet shift</td>
+                                            <td>Bright flash</td>
+                                            <td>Login success</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge badge-magenta">Alert</span></td>
+                                            <td>Speed doubles</td>
+                                            <td>Magenta pulse</td>
+                                            <td>Rapid pulse</td>
+                                            <td>Detection event</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge badge-dim">Loading</span></td>
+                                            <td>20% faster</td>
+                                            <td>Steady rotation</td>
+                                            <td>Continuous glow</td>
+                                            <td>API loading</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <h4>Colors</h4>
+                            <div class="swatch-row">
+                                <div class="swatch">
+                                    <div class="swatch-color" style="background:#924DBF;"></div>
+                                    <div class="swatch-label">Base Violet</div>
+                                </div>
+                                <div class="swatch">
+                                    <div class="swatch-color" style="background:#A970FF;"></div>
+                                    <div class="swatch-label">Glow</div>
+                                </div>
+                                <div class="swatch">
+                                    <div class="swatch-color" style="background:#22D3EE;"></div>
+                                    <div class="swatch-label">Core Cyan</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sidebar -->
+                        <h2 id="dd-sidebar"><span class="section-icon indigo-icon"><i
+                                    class="fa-solid fa-bars-staggered"></i></span> Sidebar Navigation</h2>
+                        <div class="section-block glass">
+                            <h4>Design Principles</h4>
+                            <ul class="doc-list">
+                                <li>Floating glass panel — not attached to edges (8px gap from viewport)</li>
+                                <li>Minimal icons + thin labels — no heavy icon+text combos</li>
+                                <li>Active item: violet glow strip on left edge (3px, rounded)</li>
+                                <li>Collapse to icon-only mode below 1024px</li>
+                                <li>Hover: soft light bloom, no background fill</li>
+                            </ul>
+                            <h4>Nav Item States</h4>
+                            <div class="grid-3">
+                                <div class="glass compact" style="padding:14px;border-radius:var(--radius-sm);">
+                                    <div style="font-size:11px;color:var(--text-tertiary);margin-bottom:8px;">Default
+                                    </div>
+                                    <div
+                                        style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;">
+                                        <i class="fa-solid fa-gauge"
+                                            style="color:var(--text-tertiary);font-size:14px;width:20px;text-align:center;"></i>
+                                        <span style="font-size:13px;color:var(--text-secondary);">Dashboard</span>
+                                    </div>
+                                </div>
+                                <div class="glass compact" style="padding:14px;border-radius:var(--radius-sm);">
+                                    <div style="font-size:11px;color:var(--text-tertiary);margin-bottom:8px;">Hover
+                                    </div>
+                                    <div
+                                        style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;background:rgba(255,255,255,0.04);">
+                                        <i class="fa-solid fa-gauge"
+                                            style="color:var(--text-primary);font-size:14px;width:20px;text-align:center;"></i>
+                                        <span style="font-size:13px;color:var(--text-primary);">Dashboard</span>
+                                    </div>
+                                </div>
+                                <div class="glass compact" style="padding:14px;border-radius:var(--radius-sm);">
+                                    <div style="font-size:11px;color:var(--text-tertiary);margin-bottom:8px;">Active
+                                    </div>
+                                    <div
+                                        style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;background:rgba(146,77,191,0.08);border-left:3px solid var(--violet-glow);">
+                                        <i class="fa-solid fa-gauge"
+                                            style="color:var(--violet-glow);font-size:14px;width:20px;text-align:center;"></i>
+                                        <span
+                                            style="font-size:13px;color:var(--violet-glow);font-weight:500;">Dashboard</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dashboard Layout -->
+                        <h2 id="dd-dashboard"><span class="section-icon cyan-icon"><i
+                                    class="fa-solid fa-table-columns"></i></span> Dashboard Layout</h2>
+                        <div class="section-block glass">
+                            <h4>Top Bar</h4>
+                            <ul class="doc-list cyan">
+                                <li>AI-powered search (typing shows intent suggestions, not just results)</li>
+                                <li>User profile: clean avatar + name. No clutter. No notification bell icon — use
+                                    subtle dot indicator.</li>
+                            </ul>
+                            <h4>Main Content Grid</h4>
+                            <div class="code-block"><span class="lang-tag">css</span>
+                                <span class="cm">/* Dashboard grid — responsive */</span>
+                                .<span class="fn">dashboard-grid</span> {
+                                <span class="kw">display</span>: grid;
+                                <span class="kw">grid-template-columns</span>: <span class="fn">repeat</span>(<span
+                                    class="num">4</span>, <span class="num">1fr</span>);
+                                <span class="kw">grid-template-rows</span>: <span class="fn">auto</span> <span
+                                    class="num">1fr</span> <span class="fn">auto</span>;
+                                <span class="kw">gap</span>: <span class="num">20px</span>;
+                                }
+
+                                <span class="cm">/* Row 1: KPI cards — span 1 col each */</span>
+                                .<span class="fn">kpi-card</span> { <span class="kw">grid-column</span>: <span
+                                    class="fn">span</span> <span class="num">1</span>; }
+
+                                <span class="cm">/* Row 2: Analytics (3 cols) + Intelligence Ring (1 col) */</span>
+                                .<span class="fn">analytics-panel</span> { <span class="kw">grid-column</span>: <span
+                                    class="fn">span</span> <span class="num">3</span>; }
+                                .<span class="fn">intelligence-ring</span> { <span class="kw">grid-column</span>: <span
+                                    class="fn">span</span> <span class="num">1</span>; }
+
+                                <span class="cm">/* Row 3: Data table — full width */</span>
+                                .<span class="fn">data-table-panel</span> { <span class="kw">grid-column</span>: <span
+                                    class="fn">span</span> <span class="num">4</span>; }
+                            </div>
+                        </div>
+
+                        <!-- KPI Cards -->
+                        <h2 id="dd-kpi"><span class="section-icon magenta-icon"><i
+                                    class="fa-solid fa-chart-simple"></i></span> KPI Cards</h2>
+                        <div class="section-block glass">
+                            <p>Rename for AI context. Not "Reply Rate" — <strong>"Signal Rate"</strong>. Not "Deals" —
+                                <strong>"Threats Neutralized"</strong>.</p>
+                            <div class="grid-4">
+                                <div class="metric-card glass glow-hover">
+                                    <div
+                                        style="font-size:10px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">
+                                        Active Streams</div>
+                                    <div class="metric-value violet" style="font-size:22px;">24</div>
+                                    <div style="height:20px;margin-top:4px;"><svg width="100%" height="20"
+                                            viewBox="0 0 80 20">
+                                            <polyline points="0,15 10,12 20,14 30,8 40,10 50,5 60,7 70,3 80,6"
+                                                fill="none" stroke="#A970FF" stroke-width="1.5" opacity="0.6" />
+                                        </svg></div>
+                                </div>
+                                <div class="metric-card glass glow-hover">
+                                    <div
+                                        style="font-size:10px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">
+                                        Signal Rate</div>
+                                    <div class="metric-value cyan" style="font-size:22px;">94.2%</div>
+                                    <div style="height:20px;margin-top:4px;"><svg width="100%" height="20"
+                                            viewBox="0 0 80 20">
+                                            <polyline points="0,10 10,8 20,12 30,6 40,9 50,4 60,7 70,2 80,5" fill="none"
+                                                stroke="#22D3EE" stroke-width="1.5" opacity="0.6" />
+                                        </svg></div>
+                                </div>
+                                <div class="metric-card glass glow-hover">
+                                    <div
+                                        style="font-size:10px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">
+                                        Alerts Today</div>
+                                    <div class="metric-value magenta" style="font-size:22px;">147</div>
+                                    <div style="height:20px;margin-top:4px;"><svg width="100%" height="20"
+                                            viewBox="0 0 80 20">
+                                            <polyline points="0,5 10,8 20,4 30,10 40,7 50,12 60,9 70,14 80,11"
+                                                fill="none" stroke="#FF4D8D" stroke-width="1.5" opacity="0.6" />
+                                        </svg></div>
+                                </div>
+                                <div class="metric-card glass glow-hover">
+                                    <div
+                                        style="font-size:10px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">
+                                        System Confidence</div>
+                                    <div class="metric-value indigo" style="font-size:22px;">87.6%</div>
+                                    <div style="height:20px;margin-top:4px;"><svg width="100%" height="20"
+                                            viewBox="0 0 80 20">
+                                            <polyline points="0,12 10,10 20,13 30,8 40,11 50,6 60,9 70,5 80,7"
+                                                fill="none" stroke="#5B5FFF" stroke-width="1.5" opacity="0.6" />
+                                        </svg></div>
+                                </div>
+                            </div>
+                            <div class="callout callout-info">
+                                <i class="fa-solid fa-sparkles"></i>
+                                <div><strong>Micro detail:</strong> Each KPI card has a tiny sparkline trend. Subtle
+                                    pulse animation (opacity 0.9 → 1.0, 3s cycle) on the value to feel "live".</div>
+                            </div>
+                        </div>
+
+                        <!-- Analytics -->
+                        <h2 id="dd-analytics"><span class="section-icon violet-icon"><i
+                                    class="fa-solid fa-chart-bar"></i></span> Analytics Panels</h2>
+                        <div class="section-block glass">
+                            <h4>Bar Chart Upgrade</h4>
+                            <ul class="doc-list">
+                                <li>Bars: gradient violet → soft white glow at top edge</li>
+                                <li>Background grid: barely visible (<code>rgba(255,255,255,0.03)</code>)</li>
+                                <li><strong>Replace static bars with adaptive bars</strong> — slightly animated height
+                                    breathing (±2px, 4s cycle)</li>
+                                <li>Hover: bar brightens, tooltip shows exact value with context</li>
+                            </ul>
+                            <h4>Line Charts</h4>
+                            <ul class="doc-list cyan">
+                                <li>Line: 2px violet with 8px glow shadow</li>
+                                <li>Fill: gradient from violet (20% opacity) to transparent</li>
+                                <li>Data points: 4px circles, glow on hover</li>
+                                <li>No grid lines — use axis markers only</li>
+                            </ul>
+                        </div>
+
+                        <!-- Intelligence Ring -->
+                        <h2 id="dd-intelligence"><span class="section-icon cyan-icon"><i
+                                    class="fa-solid fa-atom"></i></span> Circular Intelligence Ring</h2>
+                        <div class="section-block glass">
+                            <p class="lead">Right panel dashboard element — miniaturized version of the login ring
+                                system.</p>
+                            <h4>Multi-Layer Ring</h4>
+                            <ul class="doc-list cyan">
+                                <li><strong>Outer ring:</strong> System load (arc length = current CPU % of max)</li>
+                                <li><strong>Inner ring:</strong> Decision confidence (arc length = average model
+                                    confidence)</li>
+                                <li><strong>Center:</strong> Rotating micro-particles — gives "AI thinking" vibe</li>
+                            </ul>
+                            <div class="callout callout-note">
+                                <i class="fa-solid fa-lightbulb"></i>
+                                <div><strong>Upgrade from current:</strong> Add rotating micro-particles around the
+                                    rings. This is what transforms it from "chart" to "intelligence indicator".</div>
+                            </div>
+                        </div>
+
+                        <!-- Data Tables -->
+                        <h2 id="dd-tables"><span class="section-icon magenta-icon"><i
+                                    class="fa-solid fa-table-list"></i></span> Data Tables

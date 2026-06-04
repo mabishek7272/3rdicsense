@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Service Worker Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #2a2a2a;
+            color: white;
+        }
+
+        .log {
+            background: #333;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            margin: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔧 Service Worker Test</h1>
+    <button onclick="testServiceWorker()">Test Service Worker Access</button>
+    <button onclick="testFirebaseConfig()">Test Firebase Config</button>
+    <div id="logs"></div>
+
+    <script>
+        function log(message, type = 'info') {
+            const logs = document.getElementById('logs');
+            const div = document.createElement('div');
+            div.className = 'log';
+            div.style.color = type === 'error' ? '#ff6b6b' : type === 'success' ? '#51cf66' : '#74c0fc';
+            div.textContent = `${new Date().toLocaleTimeString()}: ${message}`;
+            logs.appendChild(div);
+            console.log(message);
+        }
+
+        async function testServiceWorker() {
+            log('🔄 Testing service worker accessibility...', 'info');
+
+            try {
+                // Test if service worker file is accessible
+                const response = await fetch('/firebase-messaging-sw.js');
+                if (response.ok) {
+                    log('✅ Service worker file is accessible', 'success');
+                    const text = await response.text();
+                    log(`📄 Service worker file size: ${text.length} bytes`, 'info');
+
+                    // Check if it contains expected content
+                    if (text.includes('firebase') && text.includes('messaging')) {
+                        log('✅ Service worker contains Firebase messaging code', 'success');
+                    } else {
+                        log('⚠️ Service worker may not contain proper Firebase code', 'info');
+                    }
+                } else {
+                    log(`❌ Service worker file not accessible: ${response.status} ${response.statusText}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Error accessing service worker: ${error.message}`, 'error');
+            }
+
+            // Test service worker registration
+            if ('serviceWorker' in navigator) {
+                try {
+                    log('🔄 Testing service worker registration...', 'info');
+                    const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+                    log('✅ Service worker registered successfully', 'success');
+                    log(`📍 Scope: ${registration.scope}`, 'info');
+
+                    await navigator.serviceWorker.ready;
+                    log('✅ Service worker is ready', 'success');
+
+                } catch (error) {
+                    log(`❌ Service worker registration failed: ${error.message}`, 'error');
+                }
+            } else {
+                log('❌ Service workers not supported in this browser', 'error');
+            }
+        }
+
+        async function testFirebaseConfig() {
+            log('🔄 Testing Firebase configuration...', 'info');
+
+            try {
+                // Import Firebase modules
+                const { initializeApp } = await import('https://www.gstatic.com/firebasejs/9.0.0/firebase-app.js');
+                log('✅ Firebase app module imported', 'success');
+
+                const { getMessaging, isSupported } = await import('https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging.js');
+                log('✅ Firebase messaging module imported', 'success');
+
+                // Test if messaging is supported
+                const supported = await isSupported();
+                if (supported) {
+                    log('✅ Firebase messaging is supported in this browser', 'success');
+                } else {
+                    log('❌ Firebase messaging is not supported in this browser', 'error');
+                    return;
+                }
+
+                // Test Firebase initialization
+                const firebaseConfig = {
+                    apiKey: "AIzaSyAQ4r45QPi_-0q0lU3HtWjYZL9ns55ux0U",
+                    authDomain: "csense-mobile.firebaseapp.com",
+                    projectId: "csense-mobile",
+                    storageBucket: "csense-mobile.firebasestorage.app",
+                    messagingSenderId: "444197973349",
+                    appId: "1:444197973349:web:fe1f11f41856a1eda2058c"
+                };
+
+                const app = initializeApp(firebaseConfig);
+                log('✅ Firebase app initialized', 'success');
+
+                const messaging = getMessaging(app);
+                log('✅ Firebase messaging initialized', 'success');
+
+            } catch (error) {
+                log(`❌ Firebase configuration error: ${error.message}`, 'error');
+                console.error('Full error:', error);
+            }
+        }
+
+        // Auto-run tests on page load
+        window.addEventListener('load', () => {
+            testServiceWorker();
+        });
+    </script>
+</body>
+
+</html>

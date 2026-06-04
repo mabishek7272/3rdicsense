@@ -1,0 +1,65 @@
+<!-- app/templates/index.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vehicle Time Tracker</title>
+  <style>
+    body{font-family: Arial, Helvetica, sans-serif; padding: 20px}
+    .card{border:1px solid #ddd; padding:10px; margin:8px; border-radius:6px; width:260px}
+    img{max-width: 100%; height:auto}
+    .grid{display:flex; flex-wrap:wrap}
+  </style>
+</head>
+<body>
+  <h1>Vehicle Time Tracker</h1>
+  <h2>Active Vehicles</h2>
+  <div class="grid">
+    {% for v in active %}
+      <div class="card">
+        <strong>{{ v.plate }}</strong><br>
+        Entry: {{ v.entry_time }}<br>
+        Last seen: {{ v.last_seen }}<br>
+        Time on premises: {{ v.duration }}<br>
+        {% if v.last_snapshot %}
+          <img src="/static/snapshots/{{ v.last_snapshot.split('/')[-1] }}" alt="Snapshot of vehicle {{ v.plate }}" />
+        {% endif %}
+      </div>
+    {% else %}
+      <p>No active vehicles</p>
+    {% endfor %}
+  </div>
+
+  <h2>Recent Exited Vehicles</h2>
+  <div class="grid">
+    {% for h in history %}
+      <div class="card">
+        <strong>{{ h.plate }}</strong><br>
+        Entry: {{ h.entry_time }}<br>
+        Exit: {{ h.exit_time }}<br>
+        Total time: {{ h.total_time }}<br>
+        {% if h.last_snapshot %}
+          <img src="/static/snapshots/{{ h.last_snapshot.split('/')[-1] }}" alt="Snapshot of vehicle {{ h.plate }}" />
+        {% endif %}
+      </div>
+    {% else %}
+      <p>No history</p>
+    {% endfor %}
+  </div>
+
+  <h2>Raw Alerts</h2>
+  <div class="grid">
+    {% for a in alerts %}
+      <div class="card">
+        <strong>{{ a.plate }}</strong><br>
+        {{ a.timestamp }}<br>
+        Confidence: {{ a.confidence }}<br>
+        {% if a.snapshot %}
+          <img src="/static/snapshots/{{ a.snapshot.split('/')[-1] }}" alt="Alert snapshot for vehicle {{ a.plate }}" />
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Csense CRM - Login Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+        }
+        .success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .credentials {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Csense CRM Login Test</h1>
+        
+        <div class="credentials">
+            <h3>📌 Test Credentials</h3>
+            <p><strong>Admin:</strong> admin@csense.ai / admin123</p>
+            <p><strong>Customer:</strong> customer@test.com / customer123</p>
+        </div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" value="admin@csense.ai" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" value="admin123" required>
+            </div>
+            
+            <button type="submit">🚀 Login</button>
+            <button type="button" onclick="fillCustomer()">👤 Use Customer</button>
+            <button type="button" onclick="testCORS()">🌐 Test CORS</button>
+        </form>
+
+        <div id="result" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        
+        function fillCustomer() {
+            document.getElementById('email').value = 'customer@test.com';
+            document.getElementById('password').value = 'customer123';
+        }
+        
+        function showResult(message, isSuccess = true) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.className = isSuccess ? 'result success' : 'result error';
+            resultDiv.innerHTML = message;
+        }
+        
+        async function testCORS() {
+            try {
+                showResult('🧪 Testing CORS...', true);
+                
+                const response = await fetch(`${API_BASE}/health`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    showResult(`✅ CORS Test Successful!<br>Health Status: ${data.status}`, true);
+                } else {
+                    showResult(`❌ CORS Test Failed!<br>Status: ${response.status}`, false);
+                }
+            } catch (error) {
+                showResult(`❌ CORS Error: ${error.message}`, false);
+            }
+        }
+        
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                showResult('🔄 Logging in...', true);
+                
+                const response = await fetch(`${API_BASE}/api/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    showResult(`✅ Login Successful!<br>
+                        Token Type: ${data.token_type}<br>
+                        Token: ${data.access_token.substring(0, 50)}...`, true);
+                    
+                    // Test getting current user
+                    setTimeout(async () => {
+                        try {
+                            const userResponse = await fetch(`${API_BASE}/api/auth/me`, {
+                                headers: {
+                                    'Authorization': `Bearer ${data.access_token}`
+                                }
+                            });
+                            
+                            if (userResponse.ok) {
+                                const user = await userResponse.json();
+                                showResult(`✅ Login & User Info Success!<br>
+                                    Email: ${user.email}<br>
+                                    Name: ${user.full_name}<br>
+                                    Role: ${user.role}<br>
+                                    Token: ${data.access_token.substring(0, 50)}...`, true);
+                            }
+                        } catch (err) {
+                            console.error('User info error:', err);
+                        }
+                    }, 1000);
+                    
+                } else {
+                    const errorData = await response.json();
+                    showResult(`❌ Login Failed!<br>Status: ${response.status}<br>Error: ${errorData.detail || 'Unknown error'}`, false);
+                }
+            } catch (error) {
+                showResult(`❌ Network Error: ${error.message}<br>
+                    This might be a CORS issue. Check if backend is running on port 8000.`, false);
+            }
+        });
+        
+        // Test CORS automatically on page load
+        window.addEventListener('load', () => {
+            setTimeout(testCORS, 1000);
+        });
+    </script>
+</body>
+</html>

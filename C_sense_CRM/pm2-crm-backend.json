@@ -1,0 +1,23 @@
+{
+  "apps": [
+    {
+      "name": "crm-backend",
+      "script": "/usr/bin/bash",
+      "args": "-c 'source /var/www/csense/backend/venv/bin/activate && cd /var/www/csense/C_sense_CRM/backend && python main.py'",
+      "cwd": "/var/www/csense/C_sense_CRM/backend",
+      "instances": 1,
+      "exec_mode": "fork",
+      "watch": false,
+      "max_memory_restart": "1G",
+      "env": {
+        "NODE_ENV": "production",
+        "MONGO_URL": "mongodb://csense_app:AnotherSecurePassword456%21%40%23@localhost:27017/csense_production_db?authSource=csense_production_db",
+        "DATABASE_NAME": "csense_production_db"
+      },
+      "error_file": "/home/ubuntu/.pm2/logs/crm-backend-error.log",
+      "out_file": "/home/ubuntu/.pm2/logs/crm-backend-out.log",
+      "log_file": "/home/ubuntu/.pm2/logs/crm-backend-combined.log",
+      "time": true
+    }
+  ]
+}
